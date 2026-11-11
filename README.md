@@ -32,7 +32,7 @@ Each list has its own colour, picked from presets, a hex code or a colour wheel.
 
 ### Tasks
 
-Tick the circle to finish a task (there's a small confetti burst unless your device is set to reduce motion). Click the title to rename it, or anywhere else on the task to open its details: steps, notes, list, dates, repeat and delete. The clock button plans work days, the calendar button sets a due date and the sun button adds the task to My Day.
+Tick the circle to finish a task (there's a small confetti burst unless your device is set to reduce motion). Click the title to rename it, or anywhere else on the task to open its details: steps, notes, list, dates, repeat and delete. The clock button plans work days and the calendar button sets a due date.
 
 Right-click the circle (long-press on a phone) to mark a task as partly done, at 25%, 50%, 75% or any other percentage. Ticking off steps fills the circle too. "Done for today", in a task's details, puts it aside until tomorrow without finishing it.
 

@@ -10,7 +10,6 @@ import {
   type GestureResponderEvent,
 } from 'react-native';
 
-import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { DueButton, PlanButton } from '@/components/due-button';
 import { useConfetti } from '@/components/confetti';
@@ -20,7 +19,7 @@ import { usePalette } from '@/constants/tally';
 import { justDragged } from '@/lib/drag';
 import { prettyDate } from '@/lib/dates';
 import { scheduleText, streak } from '@/lib/recurrence';
-import { markedToday, planLabel, plansOf } from '@/lib/plan';
+import { planLabel, plansOf } from '@/lib/plan';
 import { fractionOf, isDoneForToday } from '@/lib/progress';
 import { isStepDone, stepCount, type AllProgress } from '@/lib/steps';
 import type { DateStr, List } from '@/lib/types';
@@ -37,7 +36,6 @@ type Props = {
   selected: boolean;
   onPress: () => void;
   onToggle: () => void;
-  onMyDay: () => void;
   onDue: (due: DateStr | undefined) => void;
   onPlan: (days: DateStr[]) => void;
   onRename: (title: string) => void;
@@ -63,7 +61,6 @@ export function TaskRow(props: Props) {
     selected,
     onPress,
     onToggle,
-    onMyDay,
     onDue,
     onPlan,
     onRename,
@@ -113,7 +110,6 @@ export function TaskRow(props: Props) {
   };
 
   const meta: { text: string; warn?: boolean }[] = [];
-  const inMyDay = markedToday(item, today);
   const steps = item.steps ?? [];
   const sc = stepCount(item, row.date, progress);
   if (restingToday) meta.push({ text: 'Done for today' });
@@ -258,14 +254,6 @@ export function TaskRow(props: Props) {
         <>
           <PlanButton days={plansOf(item)} onChange={onPlan} task={item.title} />
           <DueButton value={item.due} onChange={onDue} task={item.title} />
-          <Pressable
-            onPress={onMyDay}
-            hitSlop={8}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: inMyDay }}
-            accessibilityLabel={`In My Day: ${item.title}`}>
-            <Ionicons name={inMyDay ? 'sunny' : 'sunny-outline'} size={19} color={inMyDay ? c.flame : c.muted} />
-          </Pressable>
         </>
       )}
     </Pressable>
