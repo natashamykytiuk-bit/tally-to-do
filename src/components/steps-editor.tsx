@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { usePalette } from '@/constants/tally';
 import { occursOn } from '@/lib/recurrence';
-import { isStepDone } from '@/lib/steps';
+import { useConfetti } from '@/components/confetti';
+import { completesTask, isStepDone } from '@/lib/steps';
 import type { Item } from '@/lib/types';
 import { useData } from '@/providers/data';
 
@@ -11,6 +12,7 @@ import { useData } from '@/providers/data';
 export function StepsEditor({ item }: { item: Item }) {
   const c = usePalette();
   const { today, progress, addStep, renameStep, removeStep, toggleStep } = useData();
+  const confetti = useConfetti();
   const [draft, setDraft] = useState('');
   const steps = item.steps ?? [];
   const date = item.rule ? (occursOn(item, today) ? today : null) : null;
@@ -31,7 +33,11 @@ export function StepsEditor({ item }: { item: Item }) {
         return (
           <View key={st.id} style={styles.row}>
             <Pressable
-              onPress={() => toggleStep(item, st.id, date)}
+              onPress={(e) => {
+                const { pageX, pageY } = e?.nativeEvent ?? {};
+                if (!item.done && completesTask(item, st.id, date, progress) && (pageX || pageY)) confetti(pageX, pageY);
+                toggleStep(item, st.id, date);
+              }}
               disabled={!canTick}
               hitSlop={6}
               accessibilityRole="checkbox"

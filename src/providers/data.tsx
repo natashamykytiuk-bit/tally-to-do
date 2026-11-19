@@ -177,13 +177,21 @@ export function DataProvider({ children }: { children: ReactNode }) {
       toggle: async (item, date) => {
         if (!item.rule) {
           const done = !item.done;
-          return updateDoc(doc(col('items'), item.id), { done, completedAt: done ? serverTimestamp() : null });
+          // Checking off a task ticks all its steps too; unchecking leaves them as they are.
+          const steps = done && item.steps?.length ? { steps: item.steps.map((s) => ({ ...s, done: true })) } : {};
+          return updateDoc(doc(col('items'), item.id), { done, completedAt: done ? serverTimestamp() : null, ...steps });
         }
         if (!date) return;
         const ref = doc(col('completions'), `${item.id}_${date}`);
         if (completions[item.id]?.[date]) return deleteDoc(ref);
         const c: Completion = { itemId: item.id, date, kind: completionKind(date, today) };
-        return setDoc(ref, c);
+        const batch = writeBatch(db!);
+        batch.set(ref, c);
+        if (item.steps?.length) {
+          const p: StepProgress = { itemId: item.id, date, done: item.steps.map((s) => s.id) };
+          batch.set(doc(col('progress'), `${item.id}_${date}`), p);
+        }
+        return batch.commit();
       },
       addStep: (item, title) =>
         updateDoc(doc(col('items'), item.id), {
