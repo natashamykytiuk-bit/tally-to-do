@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 
-import { markDragged, rowDrag } from '@/lib/drag';
+import { markDragged, rowDrag, rowTouchAction } from '@/lib/drag';
 import { moveIndex, zoneAt, type Zone } from '@/lib/reorder';
 
 export type ReorderEntry = { key: string; render: () => ReactNode };
@@ -77,7 +77,7 @@ export function ReorderList({ entries, onReorder, onDragging }: Props) {
         const entry = entries.find((e) => e.key === key)!;
         const dragging = drag?.key === key;
         return (
-          <GestureDetector key={key} gesture={gesture(key)}>
+          <GestureDetector key={key} touchAction={rowTouchAction} gesture={gesture(key)}>
             <View
               ref={(v) => {
                 if (v) views.current.set(key, v);

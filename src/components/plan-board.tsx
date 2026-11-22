@@ -6,7 +6,7 @@ import { PlanDayAdd } from '@/components/plan-day-add';
 import { ProgressCircle } from '@/components/progress-circle';
 import { usePalette, WIDE_BREAKPOINT } from '@/constants/tally';
 import { dow, prettyDate } from '@/lib/dates';
-import { markDragged, rowDrag } from '@/lib/drag';
+import { markDragged, rowDrag, rowTouchAction } from '@/lib/drag';
 import { slotAt, sortRows, zoneAtPoint, type Zone2D } from '@/lib/reorder';
 import type { DateStr, Item } from '@/lib/types';
 import { fractionOf, overallProgress } from '@/lib/progress';
@@ -133,7 +133,7 @@ export function PlanBoard({ items, today, weekStart, renderRow, onMove, order, o
       // A multi-day task appears in several columns; only the copy being dragged moves.
       const moving = drag?.id === item.id && drag.from === from;
       return (
-        <GestureDetector key={item.id} gesture={gesture(item.id, from)}>
+        <GestureDetector key={item.id} touchAction={rowTouchAction} gesture={gesture(item.id, from)}>
           <View
             ref={(v) => {
               const k = `${from}|${item.id}`;

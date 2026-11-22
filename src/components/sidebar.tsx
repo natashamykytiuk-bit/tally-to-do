@@ -6,7 +6,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import { Copyright } from '@/components/copyright';
 import type { MenuAnchor } from '@/components/list-menu';
 import { usePalette } from '@/constants/tally';
-import { justDragged, markDragged, rowDrag } from '@/lib/drag';
+import { justDragged, markDragged, rowDrag, rowTouchAction } from '@/lib/drag';
 import { dropIndex, moveIndex } from '@/lib/reorder';
 import { SMART_VIEWS, openCount, type ViewId } from '@/lib/views';
 import { useData } from '@/providers/data';
@@ -121,7 +121,7 @@ export function Sidebar({ view, onSelect, onListMenu, onSettings, onHide }: Prop
           const l = lists.find((x) => x.id === id)!;
           const dragging = drag?.id === id;
           return (
-            <GestureDetector key={id} gesture={dragGesture(id, ids.indexOf(id))}>
+            <GestureDetector key={id} touchAction={rowTouchAction} gesture={dragGesture(id, ids.indexOf(id))}>
               <View
                 onLayout={i === 0 ? (e) => setStride(e.nativeEvent.layout.height + 2) : undefined}
                 style={
