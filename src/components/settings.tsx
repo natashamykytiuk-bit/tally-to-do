@@ -1,17 +1,20 @@
 import { signOut } from 'firebase/auth';
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ColorField } from '@/components/color-field';
+import { DateField } from '@/components/date-field';
 import { ImportPanel } from '@/components/import-panel';
 import { usePalette } from '@/constants/tally';
 import { authErrorMessage, changePassword, deleteAccount } from '@/lib/account';
+import { fetchActivity } from '@/lib/activity-store';
+import { addDaysStr, toLocalDateString } from '@/lib/dates';
 import { auth } from '@/lib/firebase';
 import { useAuth } from '@/providers/auth';
 import { usePrefs, type ThemeMode } from '@/providers/prefs';
 
-type Panel = 'main' | 'password' | 'delete' | 'import';
+type Panel = 'main' | 'password' | 'delete' | 'import' | 'export';
 
 /** Account management and appearance. Opened from the bottom of the sidebar. */
 export function Settings({
@@ -55,6 +58,7 @@ export function Settings({
             {panel === 'password' && <PasswordForm onBack={() => setPanel('main')} />}
             {panel === 'delete' && <DeleteForm onBack={() => setPanel('main')} />}
             {panel === 'import' && <ImportPanel onBack={() => setPanel('main')} />}
+            {panel === 'export' && <ExportPanel onBack={() => setPanel('main')} />}
           </ScrollView>
         </View>
       </GestureHandlerRootView>
@@ -126,6 +130,13 @@ function Main({
           Add tasks from an Excel or CSV file, sorted into lists by a Class or List column.
         </Text>
         <Btn label="Import from spreadsheet…" onPress={() => onPanel('import')} />
+      </Section>
+
+      <Section title="Export">
+        <Text style={{ color: c.muted, fontSize: 13 }}>
+          Download a log of every change you made, by the day you made it.
+        </Text>
+        <Btn label="Export activity as JSON…" onPress={() => onPanel('export')} />
       </Section>
 
       <Section title="Help">
@@ -238,6 +249,74 @@ function DeleteForm({ onBack }: { onBack: () => void }) {
           <ActivityIndicator color="#fff" />
         ) : (
           <Text style={{ color: '#fff', fontWeight: '600' }}>Delete my account</Text>
+        )}
+      </Pressable>
+    </>
+  );
+}
+
+function ExportPanel({ onBack }: { onBack: () => void }) {
+  const c = usePalette();
+  const { user } = useAuth();
+  const today = toLocalDateString(new Date());
+  const [from, setFrom] = useState(addDaysStr(today, -30));
+  const [to, setTo] = useState(today);
+  const [status, setStatus] = useState<{ busy?: boolean; error?: string; done?: number }>({});
+  const valid = from <= to;
+
+  const submit = async () => {
+    if (!user || !valid) return;
+    setStatus({ busy: true });
+    try {
+      const entries = await fetchActivity(user.uid, from, to);
+      const json = JSON.stringify(
+        {
+          exportedAt: new Date().toISOString(),
+          from,
+          to,
+          entries: entries.map((e) => ({ ...e, timestamp: e.timestamp?.toDate().toISOString() ?? null })),
+        },
+        null,
+        2,
+      );
+      const name = `tally-activity-${from}-to-${to}.json`;
+      if (Platform.OS === 'web') {
+        const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        a.click();
+        URL.revokeObjectURL(url);
+      } else {
+        await Share.share({ title: name, message: json });
+      }
+      setStatus({ done: entries.length });
+    } catch (e) {
+      setStatus({ error: e instanceof Error ? e.message : 'Something went wrong.' });
+    }
+  };
+
+  return (
+    <>
+      <BackHeader title="Export activity" onBack={onBack} />
+      <Text style={{ color: c.muted, fontSize: 13 }}>From</Text>
+      <DateField value={from} onChange={setFrom} placeholder="Start date" />
+      <Text style={{ color: c.muted, fontSize: 13 }}>To</Text>
+      <DateField value={to} onChange={setTo} placeholder="End date" />
+      {!valid && <Text style={{ color: c.warn }}>The start date must be on or before the end date.</Text>}
+      {status.error && <Text style={{ color: c.warn }}>{status.error}</Text>}
+      {status.done !== undefined && (
+        <Text style={{ color: c.ink }}>Exported {status.done} {status.done === 1 ? 'entry' : 'entries'}.</Text>
+      )}
+      <Pressable
+        accessibilityRole="button"
+        onPress={submit}
+        disabled={!valid || status.busy}
+        style={[styles.primary, { backgroundColor: c.accent }, (!valid || status.busy) && { opacity: 0.5 }]}>
+        {status.busy ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <Text style={{ color: '#fff', fontWeight: '600' }}>Export as JSON</Text>
         )}
       </Pressable>
     </>

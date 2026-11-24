@@ -116,6 +116,7 @@ export function Sidebar({ view, onSelect, onListMenu, onSettings, onHide }: Prop
           )}
         </View>
         {SMART_VIEWS.map((s) => nav(s.id, <Text style={{ color: c.accent }}>{s.icon}</Text>, s.name))}
+        {nav('activity', <Text style={{ color: c.accent }}>◷</Text>, 'Activity')}
         <View style={[styles.sep, { backgroundColor: c.line }]} />
         {shown.map((id, i) => {
           const l = lists.find((x) => x.id === id)!;

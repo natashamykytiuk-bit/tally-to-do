@@ -10,7 +10,7 @@ import { collection, getDocs, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
 
 /** Everything stored under users/{uid}/. Keep in sync when adding collections. */
-const USER_COLLECTIONS = ['lists', 'items', 'completions', 'progress', 'meta'];
+const USER_COLLECTIONS = ['lists', 'items', 'completions', 'progress', 'activity', 'meta'];
 const BATCH_LIMIT = 450; // Firestore allows 500 writes per batch
 
 /** Firebase requires a recent sign-in for sensitive changes, so confirm the current password first. */

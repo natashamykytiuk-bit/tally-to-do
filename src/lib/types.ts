@@ -50,10 +50,52 @@ export type Item = {
 export type CompletionKind = 'on' | 'late';
 
 /** users/{uid}/completions/{itemId}_{date} */
-export type Completion = { itemId: string; date: DateStr; kind: CompletionKind };
+/** `date` is the scheduled occurrence; `completedAt` is when it was actually checked off (missing on older docs). */
+export type Completion = { itemId: string; date: DateStr; kind: CompletionKind; completedAt?: Timestamp };
 
 /** One item's completions keyed by scheduled date. */
 export type CompletionMap = Record<DateStr, CompletionKind>;
 
 /** users/{uid}/progress/{itemId}_{date}: which steps are ticked for one occurrence of a recurring item. */
 export type StepProgress = { itemId: string; date: DateStr; done: string[] };
+
+export const ACTIVITY_ACTIONS = [
+  'completed',
+  'partially_completed',
+  'uncompleted',
+  'step_ticked',
+  'due_changed',
+  'plan_changed',
+  'renamed',
+  'added',
+  'deleted',
+  'done_for_today',
+  'not_today',
+  // List-level changes (itemId and itemTitle are null).
+  'list_added',
+  'list_renamed',
+  'list_reordered',
+  'list_deleted',
+] as const;
+
+export type ActivityAction = (typeof ACTIVITY_ACTIONS)[number];
+
+/** A JSON-safe value. Cleared fields are stored as null (Firestore rejects undefined). */
+export type ActivityValue = string | number | boolean | null | string[];
+
+/**
+ * users/{uid}/activity/{autoId}: one change, logged in the same batch as the change itself.
+ * `date` is the local day the change actually happened (not the occurrence's scheduled date).
+ */
+export type ActivityEntry = {
+  id?: string;
+  itemId: string | null;
+  itemTitle: string | null;
+  listId: string | null;
+  listName: string | null;
+  action: ActivityAction;
+  date: DateStr;
+  /** serverTimestamp(); null in local snapshots until the server confirms. */
+  timestamp?: Timestamp | null;
+  details: Record<string, ActivityValue>;
+};
