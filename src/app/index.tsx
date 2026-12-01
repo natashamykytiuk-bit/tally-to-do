@@ -17,7 +17,6 @@ import {
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ActivityView } from '@/components/activity-view';
 import { ConfettiProvider } from '@/components/confetti';
 import { DeleteListDialog } from '@/components/delete-list-dialog';
 import { ListMenu, type MenuAnchor } from '@/components/list-menu';
@@ -108,7 +107,7 @@ function TallyScreen() {
   }
 
   // A deleted list falls back to My Day.
-  const current = isSmartView(view) || view === 'activity' || data.lists.some((l) => l.id === view) ? view : 'myday';
+  const current = isSmartView(view) || data.lists.some((l) => l.id === view) ? view : 'myday';
   const select = (v: ViewId) => {
     setView(v);
     setDrawer(false);
@@ -146,22 +145,15 @@ function TallyScreen() {
           />
         </View>
       )}
-      {current === 'activity' ? (
-        <ActivityView
-          onMenu={wide ? (showSide ? undefined : () => setPrefs({ sidebarHidden: false })) : () => setDrawer(true)}
-          menuLabel={wide ? 'Show sidebar' : 'Open lists and views'}
-        />
-      ) : (
-        <MainList
-          view={current}
-          onMenu={wide ? (showSide ? undefined : () => setPrefs({ sidebarHidden: false })) : () => setDrawer(true)}
-          menuLabel={wide ? 'Show sidebar' : 'Open lists and views'}
-          full={wide && !showSide}
-          selId={selId}
-          onOpen={(id) => setSelId(selId === id ? null : id)}
-          onEditList={setEditListId}
-        />
-      )}
+      <MainList
+        view={current}
+        onMenu={wide ? (showSide ? undefined : () => setPrefs({ sidebarHidden: false })) : () => setDrawer(true)}
+        menuLabel={wide ? 'Show sidebar' : 'Open lists and views'}
+        full={wide && !showSide}
+        selId={selId}
+        onOpen={(id) => setSelId(selId === id ? null : id)}
+        onEditList={setEditListId}
+      />
       {wide && selected && (
         <View style={[styles.detailWide, { backgroundColor: c.side, borderColor: c.line }]}>
           <TaskDetail item={selected} onClose={close} />
@@ -266,7 +258,7 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList }: 
   // My Day's pie: every task counts, partly done ones for their share.
   const dayProgress =
     view === 'myday'
-      ? overallProgress(rows.map((r) => fractionOf(r.item, r.date, isRowDone(r, completions), progress)))
+      ? overallProgress(rows.map((r) => fractionOf(r.item, r.date, finished(r), progress)))
       : null;
   const open = rows.filter((r) => !finished(r));
   const done = rows.filter(finished);

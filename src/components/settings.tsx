@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { ActivityFeed } from '@/components/activity-view';
 import { ColorField } from '@/components/color-field';
 import { DateField } from '@/components/date-field';
 import { ImportPanel } from '@/components/import-panel';
@@ -14,7 +15,7 @@ import { auth } from '@/lib/firebase';
 import { useAuth } from '@/providers/auth';
 import { usePrefs, type ThemeMode } from '@/providers/prefs';
 
-type Panel = 'main' | 'password' | 'delete' | 'import' | 'export';
+type Panel = 'main' | 'password' | 'delete' | 'import' | 'export' | 'activity';
 
 /** Account management and appearance. Opened from the bottom of the sidebar. */
 export function Settings({
@@ -59,6 +60,12 @@ export function Settings({
             {panel === 'delete' && <DeleteForm onBack={() => setPanel('main')} />}
             {panel === 'import' && <ImportPanel onBack={() => setPanel('main')} />}
             {panel === 'export' && <ExportPanel onBack={() => setPanel('main')} />}
+            {panel === 'activity' && (
+              <>
+                <BackHeader title="Activity log" onBack={() => setPanel('main')} />
+                <ActivityFeed />
+              </>
+            )}
           </ScrollView>
         </View>
       </GestureHandlerRootView>
@@ -132,11 +139,14 @@ function Main({
         <Btn label="Import from spreadsheet…" onPress={() => onPanel('import')} />
       </Section>
 
-      <Section title="Export">
+      <Section title="Activity log">
         <Text style={{ color: c.muted, fontSize: 13 }}>
-          Download a log of every change you made, by the day you made it.
+          A record of every change you made, by the day you made it.
         </Text>
-        <Btn label="Export activity as JSON…" onPress={() => onPanel('export')} />
+        <View style={styles.row}>
+          <Btn label="View activity log" onPress={() => onPanel('activity')} />
+          <Btn label="Export activity as JSON…" onPress={() => onPanel('export')} />
+        </View>
       </Section>
 
       <Section title="Help">
