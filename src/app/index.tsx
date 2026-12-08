@@ -597,7 +597,7 @@ const styles = StyleSheet.create({
     maxWidth: 900,
     width: '100%',
   },
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 16, zIndex: 30 },
   menu: { paddingTop: 4 },
   sort: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingTop: 8, zIndex: 30 },
   // The week needs more room than a single list.

@@ -61,19 +61,24 @@ export function Dropdown<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignSelf: 'flex-start' },
+  wrap: { alignSelf: 'flex-start', zIndex: 50 },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    minWidth: 110,
+    gap: 8,
+    minWidth: 112,
     justifyContent: 'space-between',
     borderWidth: 1,
     borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
   },
   menu: {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    minWidth: '100%',
+    zIndex: 50,
     marginTop: 4,
     borderWidth: 1,
     borderRadius: 8,
@@ -83,5 +88,5 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
-  item: { paddingHorizontal: 12, paddingVertical: 8 },
+  item: { paddingHorizontal: 16, paddingVertical: 8 },
 });
