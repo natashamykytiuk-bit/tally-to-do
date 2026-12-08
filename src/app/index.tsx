@@ -337,7 +337,7 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList, on
       />
     );
   } else if (view === 'projects') {
-    body = <ProjectBoard renderRow={(r) => renderRow(r)} onEdit={onEditProject} />;
+    body = <ProjectBoard renderRow={(r) => renderRow(r)} onEdit={onEditProject} onDragging={setDragging} />;
   } else if (view === 'myday') {
     // My Day: sorted by the chosen mode; drag a task to set your own order (switches the sort to "My order").
     const keyOf = (r: Row) => `${r.item.id}|${r.date ?? ''}`;

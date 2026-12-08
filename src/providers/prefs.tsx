@@ -20,6 +20,10 @@ export type Prefs = {
   /** Each list's sort mode and dragged order (item ids), keyed by list id. */
   listSort?: Record<string, SortMode>;
   listOrder?: Record<string, string[]>;
+  /** Each project's dragged task order (item ids), keyed by project id. */
+  projectOrder?: Record<string, string[]>;
+  /** Projects collapsed to just their header (ids). */
+  projectCollapsed?: string[];
   /** On wide screens, the sidebar is collapsed so tasks get the full width. */
   sidebarHidden?: boolean;
 };

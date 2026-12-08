@@ -6,9 +6,9 @@ import { ICON_GROUPS, iconLabel } from '@/lib/icons';
 
 type Glyph = keyof typeof Ionicons.glyphMap;
 
-/** A list's or project's mark: its icon in its colour, or a colour dot when it has no icon. */
-export function ListIcon({ icon, color, size = 16 }: { icon?: string; color: string; size?: number }) {
-  if (icon) return <Ionicons aria-hidden name={`${icon}-outline` as Glyph} size={size} color={color} />;
+/** A list's or project's mark: its icon in its colour, or a colour dot when it has no icon. `filled` uses the solid glyph. */
+export function ListIcon({ icon, color, size = 16, filled }: { icon?: string; color: string; size?: number; filled?: boolean }) {
+  if (icon) return <Ionicons aria-hidden name={(filled ? icon : `${icon}-outline`) as Glyph} size={size} color={color} />;
   const d = Math.round(size * 0.625);
   return <View aria-hidden style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: color }} />;
 }

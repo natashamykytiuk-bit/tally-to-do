@@ -39,6 +39,6 @@ test('every picker icon exists in Ionicons as an outline glyph', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const glyphs = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json');
   const { ICONS } = require('../icons');
-  expect(ICONS).toHaveLength(40);
+  expect(ICONS).toHaveLength(41);
   for (const i of ICONS) expect(glyphs[`${i}-outline`]).toBeDefined();
 });

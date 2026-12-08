@@ -133,7 +133,7 @@ export function Sidebar({ view, onSelect, onListMenu, onSettings, onHide }: Prop
                     opacity: 0.9,
                   }
                 }>
-                {nav(id, <ListIcon icon={l.icon} color={l.color} />, l.name, true)}
+                {nav(id, <ListIcon icon={l.icon} color={l.color} filled />, l.name, true)}
               </View>
             </GestureDetector>
           );

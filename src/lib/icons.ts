@@ -1,6 +1,6 @@
 /** Icons a list or project can show instead of its colour dot (Ionicons names, without "-outline"). */
 export const ICON_GROUPS: { name: string; icons: string[] }[] = [
-  { name: 'School', icons: ['school', 'book', 'library', 'pencil', 'calculator', 'flask', 'code-slash', 'language'] },
+  { name: 'School', icons: ['school', 'book', 'library', 'pencil', 'calculator', 'flask', 'code-slash', 'hardware-chip', 'language'] },
   { name: 'Work', icons: ['briefcase', 'laptop', 'document-text', 'mail', 'call', 'people', 'cash', 'stats-chart'] },
   { name: 'Home and life', icons: ['home', 'cart', 'restaurant', 'bed', 'car', 'paw', 'leaf', 'construct'] },
   {
