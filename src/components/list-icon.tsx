@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type TextStyle } from 'react-native';
 
 import { usePalette } from '@/constants/tally';
 import { ICON_GROUPS, iconLabel } from '@/lib/icons';
@@ -7,8 +7,14 @@ import { ICON_GROUPS, iconLabel } from '@/lib/icons';
 type Glyph = keyof typeof Ionicons.glyphMap;
 
 /** A list's or project's mark: its icon in its colour, or a colour dot when it has no icon. `filled` uses the solid glyph. */
-export function ListIcon({ icon, color, size = 16, filled }: { icon?: string; color: string; size?: number; filled?: boolean }) {
-  if (icon) return <Ionicons aria-hidden name={(filled ? icon : `${icon}-outline`) as Glyph} size={size} color={color} />;
+export function ListIcon({
+  icon,
+  color,
+  size = 16,
+  filled,
+  style,
+}: { icon?: string; color: string; size?: number; filled?: boolean; style?: TextStyle }) {
+  if (icon) return <Ionicons aria-hidden name={(filled ? icon : `${icon}-outline`) as Glyph} size={size} color={color} style={style} />;
   const d = Math.round(size * 0.625);
   return <View aria-hidden style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: color }} />;
 }

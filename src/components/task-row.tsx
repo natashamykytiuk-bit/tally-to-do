@@ -111,7 +111,7 @@ export function TaskRow(props: Props) {
   };
 
   // `icon` draws a small icon before the text, in `color`.
-  const meta: { text: string; warn?: boolean; icon?: string; color?: string }[] = [];
+  const meta: { text: string; warn?: boolean; icon?: string; color?: string; filled?: boolean }[] = [];
   const steps = item.steps ?? [];
   const sc = stepCount(item, row.date, progress);
   if (restingToday) meta.push({ text: 'Done for today' });
@@ -119,7 +119,8 @@ export function TaskRow(props: Props) {
   if (!done && fraction > 0 && fraction < 1) meta.push({ text: `${Math.round(fraction * 100)}%` });
   // The list label carries the task's icon, else the list's. In the list's own view only a task icon shows.
   const mark = item.icon ?? list?.icon;
-  if (list) meta.push({ text: list.name, icon: mark, color: list.color });
+  // The list's own icon is filled, matching the sidebar; a task's own icon stays outlined.
+  if (list) meta.push({ text: list.name, icon: mark, color: list.color, filled: !item.icon });
   else if (item.icon) meta.push({ text: '', icon: item.icon, color: c.muted });
   if (steps.length) meta.push({ text: `${sc.done} of ${sc.total}` });
   if (row.late && row.date) meta.push({ text: `Missed ${prettyDate(row.date)}`, warn: true });
@@ -216,7 +217,7 @@ export function TaskRow(props: Props) {
                 {i > 0 && '  ·  '}
                 {m.icon && (
                   <Text style={styles.metaIcon}>
-                    <ListIcon icon={m.icon} color={m.color ?? c.muted} size={13} />
+                    <ListIcon icon={m.icon} color={m.color ?? c.muted} size={13} filled={m.filled} style={styles.metaGlyph} />
                     {m.text ? ' ' : ''}
                   </Text>
                 )}
@@ -312,6 +313,8 @@ const styles = StyleSheet.create({
   stepText: { fontSize: 13.5, flexShrink: 1, overflowWrap: 'anywhere' } as object,
   meta: { fontSize: 12.5, marginTop: 4, overflowWrap: 'anywhere' } as object,
   metaIcon: { verticalAlign: 'middle' } as object,
+  // Lift the glyph so it centres on the label's lowercase letters, not the baseline.
+  metaGlyph: { transform: [{ translateY: -1.5 }] },
   streak: {
     fontSize: 12,
     borderRadius: 20,
