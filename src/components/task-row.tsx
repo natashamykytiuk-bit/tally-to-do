@@ -314,7 +314,8 @@ const styles = StyleSheet.create({
   meta: { fontSize: 12.5, marginTop: 4, overflowWrap: 'anywhere' } as object,
   metaIcon: { verticalAlign: 'middle' } as object,
   // Lift the glyph so it centres on the label's lowercase letters, not the baseline.
-  metaGlyph: { transform: [{ translateY: -1.5 }] },
+  // `transform` is ignored on inline text on the web; a relative offset works.
+  metaGlyph: { position: 'relative', top: -2 },
   streak: {
     fontSize: 12,
     borderRadius: 20,
