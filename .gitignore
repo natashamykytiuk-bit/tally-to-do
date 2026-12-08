@@ -50,3 +50,4 @@ AGENTS.md
 # Firebase CLI cache
 .firebase/
 firebase-debug.log
+firestore-debug.log

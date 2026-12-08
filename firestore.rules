@@ -5,5 +5,9 @@ service cloud.firestore {
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    // Sign-up verification codes: written and read only by Cloud Functions (Admin SDK).
+    match /emailCodes/{uid} {
+      allow read, write: if false;
+    }
   }
 }

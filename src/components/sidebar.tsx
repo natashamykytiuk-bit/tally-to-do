@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { GestureDetector } from 'react-native-gesture-handler';
 
 import { Copyright } from '@/components/copyright';
+import { ListIcon } from '@/components/list-icon';
 import type { MenuAnchor } from '@/components/list-menu';
 import { usePalette } from '@/constants/tally';
 import { justDragged, markDragged, rowDrag, rowTouchAction } from '@/lib/drag';
@@ -116,7 +117,7 @@ export function Sidebar({ view, onSelect, onListMenu, onSettings, onHide }: Prop
           )}
         </View>
         {SMART_VIEWS.map((s) => nav(s.id, <Text style={{ color: c.accent }}>{s.icon}</Text>, s.name))}
-        <View style={[styles.sep, { backgroundColor: c.line }]} />
+        <View style={styles.sep} />
         {shown.map((id, i) => {
           const l = lists.find((x) => x.id === id)!;
           const dragging = drag?.id === id;
@@ -132,7 +133,7 @@ export function Sidebar({ view, onSelect, onListMenu, onSettings, onHide }: Prop
                     opacity: 0.9,
                   }
                 }>
-                {nav(id, <View style={[styles.dot, { backgroundColor: l.color }]} />, l.name, true)}
+                {nav(id, <ListIcon icon={l.icon} color={l.color} />, l.name, true)}
               </View>
             </GestureDetector>
           );
@@ -172,17 +173,17 @@ export function Sidebar({ view, onSelect, onListMenu, onSettings, onHide }: Prop
 }
 
 const styles = StyleSheet.create({
-  side: { flex: 1, paddingHorizontal: 12, paddingTop: 18, paddingBottom: 12 },
-  scroll: { gap: 2 },
+  side: { flex: 1, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 16 },
+  scroll: { gap: 4 },
   brandRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
-  hide: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginTop: -4 },
-  brand: { fontSize: 18, fontWeight: '700', paddingHorizontal: 10, paddingBottom: 14 },
+  hide: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginTop: -4 },
+  brand: { fontSize: 18, fontWeight: '700', paddingHorizontal: 8, paddingBottom: 16 },
   nav: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
     paddingVertical: 8,
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     borderRadius: 8,
   },
   navOn: { shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
@@ -190,17 +191,18 @@ const styles = StyleSheet.create({
   label: { flex: 1, fontSize: 15 },
   count: { fontSize: 12, fontVariant: ['tabular-nums'] },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  sep: { height: 1, marginVertical: 10, marginHorizontal: 6 },
-  newList: { flexDirection: 'row', gap: 6, paddingTop: 8 },
+  // Space alone separates the views from the lists (was a 1px divider).
+  sep: { marginVertical: 8 },
+  newList: { flexDirection: 'row', gap: 8, paddingTop: 8 },
   input: {
     flex: 1,
     minWidth: 0,
     borderWidth: 1,
     borderRadius: 8,
-    paddingHorizontal: 9,
-    paddingVertical: 7,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
     fontSize: 14,
   },
-  plus: { borderRadius: 8, paddingHorizontal: 14, justifyContent: 'center' },
+  plus: { borderRadius: 8, paddingHorizontal: 16, justifyContent: 'center' },
   settings: { marginTop: 8 },
 });

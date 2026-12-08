@@ -378,7 +378,7 @@ function Field(props: {
 }) {
   const c = usePalette();
   return (
-    <View style={{ gap: 4 }}>
+    <View style={{ gap: 8 }}>
       <Text style={{ color: c.muted, fontSize: 13 }}>{props.label}</Text>
       <TextInput
         value={props.value}
@@ -407,15 +407,15 @@ const styles = StyleSheet.create({
   },
   scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(0,0,0,0.35)' },
   card: { width: '100%', maxWidth: 440, maxHeight: '92%', borderRadius: 14 },
-  body: { padding: 18, gap: 12 },
+  body: { padding: 16, gap: 16 },
   h: { fontSize: 18, fontWeight: '700' },
-  section: { borderRadius: 10, padding: 12, gap: 8 },
+  section: { borderRadius: 10, padding: 16, gap: 8 },
   sectionTitle: { fontSize: 11.5, fontWeight: '600', letterSpacing: 0.7 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  btn: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, alignSelf: 'flex-start' },
-  primary: { borderRadius: 8, paddingVertical: 11, alignItems: 'center' },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 15 },
-  seg: { flexDirection: 'row', borderRadius: 8, padding: 3, gap: 3 },
-  segBtn: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: 6 },
+  btn: { borderRadius: 8, paddingHorizontal: 16, paddingVertical: 8, alignSelf: 'flex-start' },
+  primary: { borderRadius: 8, paddingVertical: 8, alignItems: 'center' },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 8, fontSize: 15 },
+  seg: { flexDirection: 'row', borderRadius: 8, padding: 4, gap: 4 },
+  segBtn: { flex: 1, alignItems: 'center', paddingVertical: 4, borderRadius: 6 },
   segOn: { shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
 });

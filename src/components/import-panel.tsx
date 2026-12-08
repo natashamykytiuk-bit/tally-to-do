@@ -202,9 +202,9 @@ const styles = StyleSheet.create({
   p: { fontSize: 14, lineHeight: 20 },
   b: { fontWeight: '700' },
   small: { fontSize: 12.5 },
-  box: { borderRadius: 10, padding: 12, gap: 4 },
+  box: { borderRadius: 10, padding: 16, gap: 4 },
   previewRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  center: { alignItems: 'center', gap: 8, paddingVertical: 20 },
-  primary: { borderRadius: 8, paddingVertical: 11, alignItems: 'center' },
-  btn: { borderRadius: 8, paddingHorizontal: 14, paddingVertical: 9 },
+  center: { alignItems: 'center', gap: 8, paddingVertical: 16 },
+  primary: { borderRadius: 8, paddingVertical: 8, alignItems: 'center' },
+  btn: { borderRadius: 8, paddingHorizontal: 16, paddingVertical: 8 },
 });

@@ -24,7 +24,7 @@ export function ActivityFeed() {
     return watchActivity(user.uid, max, setEntries);
   }, [user, max]);
 
-  if (entries === null) return <ActivityIndicator color={c.accent} style={{ marginTop: 24 }} />;
+  if (entries === null) return <ActivityIndicator color={c.accent} style={{ marginTop: 32 }} />;
   const groups = groupByDate(entries);
   const listColor = (id: string | null) => lists.find((l) => l.id === id)?.color ?? c.muted;
 
@@ -76,12 +76,12 @@ export function ActivityFeed() {
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 4 },
-  group: { fontSize: 12, fontWeight: '600', letterSpacing: 0.7, marginTop: 12, marginBottom: 4, marginHorizontal: 4 },
-  row: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, gap: 4, marginBottom: 4 },
+  list: { gap: 8 },
+  group: { fontSize: 12, fontWeight: '600', letterSpacing: 0.7, marginTop: 16, marginBottom: 8, marginHorizontal: 4 },
+  row: { borderRadius: 10, paddingHorizontal: 16, paddingVertical: 8, gap: 4, marginBottom: 8 },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  action: { fontSize: 11.5, fontWeight: '600', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, overflow: 'hidden' },
+  action: { fontSize: 11.5, fontWeight: '600', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, overflow: 'hidden' },
   title: { fontSize: 15, flexShrink: 1 },
-  empty: { textAlign: 'center', paddingVertical: 40 },
-  more: { alignSelf: 'center', padding: 12 },
+  empty: { textAlign: 'center', paddingVertical: 32 },
+  more: { alignSelf: 'center', padding: 16 },
 });

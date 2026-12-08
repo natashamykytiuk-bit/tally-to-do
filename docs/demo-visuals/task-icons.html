@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tally: task icons mockup</title>
+<style>
+body{font-family:system-ui,sans-serif;color:#1b2233;max-width:760px;margin:2rem auto;padding:0 1rem}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:14px}
+.cb{width:18px;height:18px;border-radius:50%;border:1.5px solid #00000066;flex:none}
+.ti2{font-size:17px;flex:none}
+.sub{font-size:11px;color:#667089}
+.cell{width:34px;height:34px;border-radius:8px;border:1px solid #0000001a;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
+.cell.on{border:2px solid #3354C4}
+</style></head><body>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;background:#f1efe8;border-radius:12px;padding:12px">
+<div>
+<p style="font-size:13px;color:#667089;margin:0 0 8px">My Day</p>
+<div class="row"><span class="cb"></span><ion-icon class="ti2" name="call-outline" style="color:#BA7517"></ion-icon><div style="flex:1">Prep for call with Dvir<div class="sub">May 2027 Job Search · Due Wed, Dec 9</div></div></div>
+<div class="row"><span class="cb"></span><ion-icon class="ti2" name="flask-outline" style="color:#D4537E"></ion-icon><div style="flex:1">CPEN 211 lab 7<div class="sub">CPEN 211 · Due Thu, Dec 10</div></div></div>
+<div class="row"><span class="cb"></span><span style="width:17px"></span><div style="flex:1">Call CFA and book appt<div class="sub">No icon: title lines up with the rest</div></div></div>
+<div class="row"><span class="cb"></span><ion-icon id="live" class="ti2" name="cart-outline" style="color:#667089"></ion-icon><div style="flex:1">Groceries<div class="sub">Tasks · icon in grey when the task has no list</div></div></div>
+</div>
+<div style="background:#fff;border-radius:10px;padding:12px">
+<p style="font-weight:600;margin:0 0 10px">Groceries</p>
+<p style="font-size:12px;color:#667089;margin:0 0 6px">Icon</p>
+<div id="pick" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+<p style="font-size:11px;color:#8a90a0;margin:8px 0 0">Same 40 icons as lists, in the task's list colour. Click one to try it.</p>
+</div></div>
+<script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
+<script>
+const I=['cart','home','restaurant','call','mail','book','flask','barbell','car','paw','heart','cash','calendar','star','bulb'];
+const p=document.getElementById('pick');let on;
+const none=document.createElement('div');none.className='cell';none.style.width='auto';none.style.padding='0 8px';none.style.fontSize='12px';none.textContent='None';p.appendChild(none);
+none.onclick=()=>{on&&on.classList.remove('on');none.classList.add('on');on=none;document.getElementById('live').style.visibility='hidden';};
+for(const n of I){const d=document.createElement('div');d.className='cell';d.innerHTML=`<ion-icon name="${n}-outline"></ion-icon>`;
+d.onclick=()=>{on&&on.classList.remove('on');d.classList.add('on');on=d;const l=document.getElementById('live');l.style.visibility='visible';l.setAttribute('name',n+'-outline');};
+if(n==='cart'){d.classList.add('on');on=d;}p.appendChild(d);}
+</script></body></html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tally: quieter task mark options</title>
+<style>
+body{font-family:system-ui,sans-serif;color:#1b2233;max-width:820px;margin:2rem auto;padding:0 1rem}
+.col{background:#f1efe8;border-radius:12px;padding:10px}
+.hd{font-size:13px;font-weight:600;margin:0 0 2px}
+.ds{font-size:11px;color:#667089;margin:0 0 8px;line-height:1.4}
+.row{display:flex;align-items:center;gap:8px;background:#fff;border-radius:9px;padding:8px 10px;margin-bottom:5px;font-size:13px}
+.cb{width:16px;height:16px;border-radius:50%;border:1.5px solid #00000066;flex:none}
+.sub{font-size:11px;color:#667089;display:flex;align-items:center;gap:3px}
+.t{flex:1;min-width:0}
+</style></head><body>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+<div class="col">
+<p class="hd">A. Icon only when set</p>
+<p class="ds">Nothing extra unless you pick an icon. Untagged tasks look exactly like today.</p>
+<div class="row"><span class="cb"></span><div class="t">Prep for call<div class="sub">Job Search · Dec 9</div></div><ion-icon name="call-outline" style="color:#BA7517;font-size:15px"></ion-icon></div>
+<div class="row"><span class="cb"></span><div class="t">Week 7 content<div class="sub">CPEN 211</div></div></div>
+<div class="row"><span class="cb"></span><div class="t">Lab 7<div class="sub">CPEN 211 · Dec 10</div></div><ion-icon name="flask-outline" style="color:#D4537E;font-size:15px"></ion-icon></div>
+<div class="row"><span class="cb"></span><div class="t">Learn week 7<div class="sub">MATH 253</div></div></div>
+</div>
+<div class="col">
+<p class="hd">B. Icon in the list label</p>
+<p class="ds">The small grey subtitle carries the mark: the list's icon, or the task's if it has one.</p>
+<div class="row"><span class="cb"></span><div class="t">Prep for call<div class="sub"><ion-icon name="call-outline" style="color:#BA7517"></ion-icon>Job Search · Dec 9</div></div></div>
+<div class="row"><span class="cb"></span><div class="t">Week 7 content<div class="sub"><ion-icon name="school-outline" style="color:#D4537E"></ion-icon>CPEN 211</div></div></div>
+<div class="row"><span class="cb"></span><div class="t">Lab 7<div class="sub"><ion-icon name="flask-outline" style="color:#D4537E"></ion-icon>CPEN 211 · Dec 10</div></div></div>
+<div class="row"><span class="cb"></span><div class="t">Learn week 7<div class="sub"><ion-icon name="calculator-outline" style="color:#378ADD"></ion-icon>MATH 253</div></div></div>
+</div>
+<div class="col">
+<p class="hd">C. List-coloured circle</p>
+<p class="ds">No new element. The done circle itself takes the list colour; icons live in details only.</p>
+<div class="row"><span class="cb" style="border-color:#BA7517"></span><div class="t">Prep for call<div class="sub">Job Search · Dec 9</div></div></div>
+<div class="row"><span class="cb" style="border-color:#D4537E"></span><div class="t">Week 7 content<div class="sub">CPEN 211</div></div></div>
+<div class="row"><span class="cb" style="border-color:#D4537E"></span><div class="t">Lab 7<div class="sub">CPEN 211 · Dec 10</div></div></div>
+<div class="row"><span class="cb" style="border-color:#378ADD"></span><div class="t">Learn week 7<div class="sub">MATH 253</div></div></div>
+</div>
+</div>
+<script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
+</body></html>

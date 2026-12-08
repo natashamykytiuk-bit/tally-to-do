@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { DateField } from '@/components/date-field';
+import { IconPicker, ListIcon } from '@/components/list-icon';
 import { PlanDaysField } from '@/components/plan-days-field';
 import { RepeatEditor } from '@/components/repeat-editor';
 import { StepsEditor } from '@/components/steps-editor';
@@ -15,7 +16,7 @@ import { useData } from '@/providers/data';
 /** Edit panel for one task. Rendered as a side panel (wide) or bottom sheet (phone) by the screen. */
 export function TaskDetail({ item, onClose }: { item: Item; onClose: () => void }) {
   const c = usePalette();
-  const { lists, today, completions, updateItem, deleteItem } = useData();
+  const { lists, projects, today, completions, updateItem, deleteItem } = useData();
   const [title, setTitle] = useState(item.title);
   const [notes, setNotes] = useState(item.notes ?? '');
   useEffect(() => {
@@ -89,11 +90,54 @@ export function TaskDetail({ item, onClose }: { item: Item; onClose: () => void 
               key={l.id}
               onPress={() => set({ listId: l.id })}
               style={chip(l.id === item.listId)}>
-              <View aria-hidden style={[styles.dot, { backgroundColor: l.id === item.listId ? '#fff' : l.color }]} />
+              <ListIcon icon={l.icon} color={l.id === item.listId ? '#fff' : l.color} size={14} />
               <Text style={chipText(l.id === item.listId)}>{l.name}</Text>
             </Pressable>
           ))}
         </View>
+      </View>
+
+      {!item.rule && (
+        <View style={card}>
+          <Text style={label}>Project</Text>
+          <View style={styles.chips} role="radiogroup" aria-label="Project">
+            <Pressable
+              accessibilityRole="radio"
+              accessibilityLabel="No project"
+              accessibilityState={{ checked: !item.projectId }}
+              onPress={() => set({ projectId: undefined })}
+              style={chip(!item.projectId)}>
+              <Text style={chipText(!item.projectId)}>None</Text>
+            </Pressable>
+            {projects.map((p) => (
+              <Pressable
+                accessibilityRole="radio"
+                accessibilityLabel={`Project: ${p.name}`}
+                accessibilityState={{ checked: p.id === item.projectId }}
+                key={p.id}
+                onPress={() => set({ projectId: p.id })}
+                style={chip(p.id === item.projectId)}>
+                <ListIcon icon={p.icon} color={p.id === item.projectId ? '#fff' : p.color} size={14} />
+                <Text style={chipText(p.id === item.projectId)}>{p.name}</Text>
+              </Pressable>
+            ))}
+          </View>
+          {!projects.length && (
+            <Text style={[styles.hint, { color: c.muted }]}>Create a project in the Projects view to group tasks toward a goal.</Text>
+          )}
+        </View>
+      )}
+
+      <View style={card}>
+        <Text style={label}>Icon</Text>
+        <IconPicker
+          value={item.icon}
+          color={lists.find((l) => l.id === item.listId)?.color ?? c.muted}
+          onChange={(icon) => set({ icon })}
+        />
+        <Text style={[styles.hint, { color: c.muted }]}>
+          Shows next to the list name on the task. With no icon, the list’s own icon shows there.
+        </Text>
       </View>
 
       {!!item.rule && (
@@ -158,7 +202,7 @@ export function TaskDetail({ item, onClose }: { item: Item; onClose: () => void 
           </View>
           <Text style={[styles.hint, { color: c.muted }]}>Shows in My Day today only; tomorrow you start fresh.</Text>
 
-          <Text style={[label, { marginTop: 6 }]}>Due date</Text>
+          <Text style={[label, { marginTop: 8 }]}>Due date</Text>
           <View style={styles.chips}>
             {quick.map(([name, d]) => (
               <Pressable
@@ -187,7 +231,7 @@ export function TaskDetail({ item, onClose }: { item: Item; onClose: () => void 
             </Text>
           )}
 
-          <Text style={[label, { marginTop: 6 }]}>Work on</Text>
+          <Text style={[label, { marginTop: 8 }]}>Work on</Text>
           <View style={styles.chips}>
             {plansOf(item).map((d) => (
               <View key={d} style={[styles.chip, { borderColor: c.accent, backgroundColor: c.accentSoft }]}>
@@ -248,12 +292,12 @@ export function TaskDetail({ item, onClose }: { item: Item; onClose: () => void 
 }
 
 const styles = StyleSheet.create({
-  wrap: { padding: 18, gap: 14 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  wrap: { padding: 16, gap: 16 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { flex: 1, minWidth: 0, fontSize: 18, fontWeight: '600', paddingVertical: 4 },
   card: {
     borderRadius: 10,
-    padding: 12,
+    padding: 16,
     gap: 8,
     shadowOpacity: 0.06,
     shadowRadius: 8,
@@ -261,20 +305,20 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   label: { fontSize: 13 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     borderWidth: 1,
     borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
   },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   hint: { fontSize: 12 },
-  notes: { borderWidth: 1, borderRadius: 8, padding: 9, minHeight: 80, textAlignVertical: 'top', fontSize: 14 },
+  notes: { borderWidth: 1, borderRadius: 8, padding: 8, minHeight: 80, textAlignVertical: 'top', fontSize: 14 },
   foot: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  btn: { borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
+  btn: { borderRadius: 8, paddingHorizontal: 16, paddingVertical: 8 },
 });

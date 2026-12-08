@@ -104,8 +104,8 @@ function StepTitle({ title, done, onSave }: { title: string; done: boolean; onSa
 
 const styles = StyleSheet.create({
   label: { fontSize: 13 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  box: { width: 18, height: 18, borderRadius: 5, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  box: { width: 16, height: 16, borderRadius: 5, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   tick: { color: '#fff', fontSize: 11, fontWeight: '700' },
   input: { flex: 1, minWidth: 0, fontSize: 14, paddingVertical: 4 },
   hint: { fontSize: 12 },

@@ -3,7 +3,11 @@ import type { Timestamp } from 'firebase/firestore';
 /** Local calendar date, 'YYYY-MM-DD'. Never a UTC timestamp. */
 export type DateStr = string;
 
-export type List = { id: string; name: string; color: string; order: number };
+/** `icon` is an Ionicons name from ICONS (shown instead of the colour dot). */
+export type List = { id: string; name: string; color: string; order: number; icon?: string };
+
+/** users/{uid}/projects/{id}: groups one-off tasks across lists, with its own due date. */
+export type Project = { id: string; name: string; color: string; order: number; due?: DateStr; icon?: string };
 
 export type Rule =
   | { type: 'daily' }
@@ -19,7 +23,11 @@ export type Item = {
   id: string;
   /** Missing when the task isn't in a list (added from My Day, Plan, Scheduled or Habits). */
   listId?: string;
+  /** The project it belongs to (one-off tasks only), independent of its list. */
+  projectId?: string;
   title: string;
+  /** Ionicons name from ICONS; shown in the row's list label instead of the list's own icon. */
+  icon?: string;
   notes?: string;
   /** Legacy (the Important list was removed); ignored. */
   important?: boolean;
@@ -76,6 +84,12 @@ export const ACTIVITY_ACTIONS = [
   'list_renamed',
   'list_reordered',
   'list_deleted',
+  // Project-level changes (itemId and itemTitle are null; project in details).
+  'project_added',
+  'project_changed',
+  'project_deleted',
+  // A task moved into or out of a project.
+  'project_set',
 ] as const;
 
 export type ActivityAction = (typeof ACTIVITY_ACTIONS)[number];

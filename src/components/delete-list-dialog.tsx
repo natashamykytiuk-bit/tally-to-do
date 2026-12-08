@@ -63,8 +63,8 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(0,0,0,0.35)' },
-  card: { width: '100%', maxWidth: 380, borderRadius: 14, padding: 18, gap: 10 },
+  card: { width: '100%', maxWidth: 380, borderRadius: 14, padding: 16, gap: 8 },
   h: { fontSize: 18, fontWeight: '700' },
-  buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 6 },
-  btn: { borderRadius: 8, paddingHorizontal: 14, paddingVertical: 9 },
+  buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 8 },
+  btn: { borderRadius: 8, paddingHorizontal: 16, paddingVertical: 8 },
 });

@@ -72,16 +72,16 @@ export function ColorField({ value, onChange }: { value: string; onChange: (hex:
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 10 },
+  wrap: { gap: 8 },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   swatch: { width: 32, height: 32, borderRadius: 16, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   check: { color: '#fff', fontWeight: '700' },
   hexRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   preview: { width: 32, height: 32, borderRadius: 8, borderWidth: 1 },
-  hex: { width: 100, borderWidth: 1, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 7, fontSize: 14 },
-  wheelBtn: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  hex: { width: 104, borderWidth: 1, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 8, fontSize: 14 },
+  wheelBtn: { borderRadius: 8, paddingHorizontal: 16, paddingVertical: 8 },
   hint: { fontSize: 12 },
-  picker: { gap: 12, alignSelf: 'center', width: 240 },
+  picker: { gap: 16, alignSelf: 'center', width: 240 },
   panel: { width: 240, height: 240 },
   slider: { height: 24, borderRadius: 12 },
 });

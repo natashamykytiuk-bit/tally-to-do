@@ -26,6 +26,8 @@ import { Sidebar } from '@/components/sidebar';
 import { TaskDetail } from '@/components/task-detail';
 import { Dropdown } from '@/components/dropdown';
 import { PlanBoard } from '@/components/plan-board';
+import { ProjectBoard } from '@/components/project-board';
+import { ProjectSettings } from '@/components/project-settings';
 import { ProgressCircle } from '@/components/progress-circle';
 import { ReorderList } from '@/components/reorder-list';
 import { TaskRow } from '@/components/task-row';
@@ -73,6 +75,7 @@ function TallyScreen() {
   const [drawer, setDrawer] = useState(false);
   const [selId, setSelId] = useState<string | null>(null);
   const [editListId, setEditListId] = useState<string | null>(null);
+  const [editProjectId, setEditProjectId] = useState<string | null>(null);
   const [deleteListId, setDeleteListId] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ listId: string; anchor: MenuAnchor } | null>(null);
   const [settings, setSettings] = useState(false);
@@ -154,6 +157,7 @@ function TallyScreen() {
         selId={selId}
         onOpen={(id) => setSelId(selId === id ? null : id)}
         onEditList={setEditListId}
+        onEditProject={setEditProjectId}
       />
       {wide && selected && (
         <View style={[styles.detailWide, { backgroundColor: c.side, borderColor: c.line }]}>
@@ -201,6 +205,10 @@ function TallyScreen() {
         onClose={() => setEditListId(null)}
         onDelete={(l) => setDeleteListId(l.id)}
       />
+      <ProjectSettings
+        project={data.projects.find((p) => p.id === editProjectId) ?? null}
+        onClose={() => setEditProjectId(null)}
+      />
       <Settings open={settings} onClose={() => setSettings(false)} onReplayTour={() => goToTourStep(0)} />
       {tourStep !== null && <Tour step={tourStep} onStep={goToTourStep} onDone={endTour} />}
       <DeleteListDialog
@@ -222,6 +230,7 @@ type MainProps = {
   selId: string | null;
   onOpen: (id: string) => void;
   onEditList: (listId: string) => void;
+  onEditProject: (projectId: string) => void;
 };
 
 /** The next day the item is planned for (today or later), else its latest past one. */
@@ -230,9 +239,9 @@ function nextPlan(item: Item, today: DateStr): DateStr | undefined {
   return days.find((d) => d >= today) ?? days[days.length - 1];
 }
 
-function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList }: MainProps) {
+function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList, onEditProject }: MainProps) {
   const c = usePalette();
-  const { lists, items, today, completions, progress, addItem, updateItem, toggle, toggleStep } = useData();
+  const { lists, items, today, completions, progress, addItem, addProject, updateItem, toggle, toggleStep } = useData();
   const [showDone, setShowDone] = useState(true);
   const [dragging, setDragging] = useState(false);
   const [planWeekStart, setPlanWeekStart] = useState(() => weekStart(today));
@@ -246,7 +255,7 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList }: 
   const [repeat, setRepeat] = useState(false);
   // Habits always adds habits; Scheduled only shows dated one-offs, so a habit added there would vanish.
   // Plan only shows one-off tasks with a work day, so the same applies there.
-  const canRepeat = view !== 'habits' && view !== 'planned' && view !== 'plan';
+  const canRepeat = view !== 'habits' && view !== 'planned' && view !== 'plan' && view !== 'projects';
   const addsHabit = view === 'habits' || (canRepeat && repeat);
 
   const list = lists.find((l) => l.id === view);
@@ -258,7 +267,9 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList }: 
         ? 'Everything that repeats, with current streaks'
         : view === 'plan'
           ? weekLabel(planWeekStart)
-          : '';
+          : view === 'projects'
+            ? 'Tasks from any list, grouped toward a goal'
+            : '';
 
   const rows = rowsFor(view, items, today, completions);
   // "Done for today" tasks sit in the Completed section until tomorrow.
@@ -325,6 +336,8 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList }: 
         onDragging={setDragging}
       />
     );
+  } else if (view === 'projects') {
+    body = <ProjectBoard renderRow={(r) => renderRow(r)} onEdit={onEditProject} />;
   } else if (view === 'myday') {
     // My Day: sorted by the chosen mode; drag a task to set your own order (switches the sort to "My order").
     const keyOf = (r: Row) => `${r.item.id}|${r.date ?? ''}`;
@@ -379,6 +392,7 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList }: 
     const t = draft.trim();
     if (!t) return;
     setDraft('');
+    if (view === 'projects') return void (await addProject(t));
     await addItem({
       ...newItemDefaults(view, today, addsHabit),
       title: t,
@@ -510,8 +524,8 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList }: 
             onChangeText={setDraft}
             onSubmitEditing={add}
             submitBehavior="submit"
-            placeholder={addsHabit ? 'Add a daily habit' : 'Add a task'}
-            accessibilityLabel={addsHabit ? 'New daily habit' : `New task in ${title}`}
+            placeholder={view === 'projects' ? 'New project' : addsHabit ? 'Add a daily habit' : 'Add a task'}
+            accessibilityLabel={view === 'projects' ? 'New project name' : addsHabit ? 'New daily habit' : `New task in ${title}`}
             accessibilityHint="Type a task and press Enter to add it"
             placeholderTextColor={c.muted}
             style={[styles.addInput, { color: c.ink }]}
@@ -537,7 +551,7 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList }: 
             onPress={add}
             style={[styles.btn, { backgroundColor: c.accent }]}
             accessibilityRole="button"
-            accessibilityLabel={addsHabit ? 'Add habit' : 'Add task'}>
+            accessibilityLabel={view === 'projects' ? 'Add project' : addsHabit ? 'Add habit' : 'Add task'}>
             <Text style={styles.btnText}>Add</Text>
           </Pressable>
         </View>
@@ -547,12 +561,12 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList }: 
           scrollEnabled={!dragging}
           keyboardShouldPersistTaps="handled">
           {body}
-          {!open.length && view !== 'plan' && (
+          {!open.length && view !== 'plan' && view !== 'projects' && (
             <Text style={[styles.empty, { color: c.muted }]} role="status">
               {view === 'myday' ? 'All clear for today.' : 'Nothing here yet — add a task above.'}
             </Text>
           )}
-          {done.length > 0 && (
+          {done.length > 0 && view !== 'projects' && (
             <>
               <Pressable
                 onPress={() => setShowDone(!showDone)}

@@ -1,6 +1,7 @@
 import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
-import { getAuth, type Auth } from 'firebase/auth';
-import { getFirestore, initializeFirestore, type Firestore } from 'firebase/firestore';
+import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth';
+import { connectFirestoreEmulator, getFirestore, initializeFirestore, type Firestore } from 'firebase/firestore';
+import { connectFunctionsEmulator, getFunctions, type Functions } from 'firebase/functions';
 
 const config = {
   apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
@@ -26,4 +27,16 @@ if (firebaseConfigured) {
 // TODO(step 8): native auth persistence via getReactNativePersistence + AsyncStorage,
 // and Firestore offline persistence.
 export const auth: Auth | undefined = app && getAuth(app);
+export const functions: Functions | undefined = app && getFunctions(app);
+
+// EXPO_PUBLIC_USE_EMULATORS=1 points everything at `firebase emulators:start` on this machine.
+if (app && process.env.EXPO_PUBLIC_USE_EMULATORS === '1') {
+  const g = globalThis as { __tallyEmulators?: boolean };
+  if (!g.__tallyEmulators) {
+    g.__tallyEmulators = true;
+    connectAuthEmulator(auth!, 'http://127.0.0.1:9099', { disableWarnings: true });
+    connectFirestoreEmulator(db!, '127.0.0.1', 8085);
+    connectFunctionsEmulator(functions!, '127.0.0.1', 5001);
+  }
+}
 export { db };

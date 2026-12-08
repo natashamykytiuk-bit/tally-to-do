@@ -227,27 +227,27 @@ export function PlanBoard({ items, today, weekStart, renderRow, onMove, order, o
 
 const styles = StyleSheet.create({
   unplanned: {
-    gap: 6,
+    gap: 8,
     borderWidth: 1.5,
     borderColor: 'transparent',
     borderRadius: 12,
     padding: 4,
     margin: -5,
-    marginBottom: 6,
+    marginBottom: 8,
   },
   group: { fontSize: 12, fontWeight: '600', letterSpacing: 0.7, marginTop: 4, marginHorizontal: 4 },
   hint: { fontSize: 12.5, marginHorizontal: 4, marginTop: -2 },
   week: { flexDirection: 'row', gap: 8, alignItems: 'stretch', paddingTop: 8 },
-  column: { flex: 1, minWidth: 0, borderWidth: 1.5, borderRadius: 12, padding: 6, gap: 6, minHeight: 260 },
+  column: { flex: 1, minWidth: 0, borderWidth: 1.5, borderRadius: 12, padding: 4, gap: 8, minHeight: 256 },
   // Phones: one full-width row per day, stacked.
   weekRows: { gap: 8, paddingTop: 8 },
-  dayRow: { borderWidth: 1.5, borderRadius: 12, padding: 8, gap: 6 },
-  dayHeadRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, paddingHorizontal: 4, paddingBottom: 2 },
+  dayRow: { borderWidth: 1.5, borderRadius: 12, padding: 8, gap: 8 },
+  dayHeadRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, paddingHorizontal: 4, paddingBottom: 4 },
   todayTag: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8 },
   dayHead: { alignItems: 'center', paddingVertical: 4 },
   dayName: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8 },
   dayNum: { fontSize: 20, fontWeight: '700' },
-  cards: { gap: 6, flex: 1 },
+  cards: { gap: 8, flex: 1 },
   dayPie: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
   // In phone rows the pie sits at the right end of the day's heading line.
   dayPieRow: { marginTop: 0, marginLeft: 'auto', alignSelf: 'center' },

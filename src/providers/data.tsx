@@ -11,14 +11,14 @@ import {
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { useRealToday } from '@/hooks/use-today';
-import { itemActivity, listActivity, patchActivities, recurringCompletionActivity, type ActivityDraft } from '@/lib/activity';
+import { itemActivity, listActivity, patchActivities, projectActivity, recurringCompletionActivity, type ActivityDraft } from '@/lib/activity';
 import { PRESET_COLORS } from '@/lib/color';
 import { toLocalDateString } from '@/lib/dates';
 import { db } from '@/lib/firebase';
 import type { ImportedTask } from '@/lib/import';
 import { completionKind } from '@/lib/recurrence';
 import { completesTask, toggledIds, type AllProgress } from '@/lib/steps';
-import type { Completion, DateStr, Item, List, StepProgress } from '@/lib/types';
+import type { Completion, DateStr, Item, List, Project, StepProgress } from '@/lib/types';
 import type { AllCompletions } from '@/lib/views';
 import { useAuth } from '@/providers/auth';
 
@@ -29,6 +29,7 @@ const LIST_COLORS = PRESET_COLORS.slice(0, 6);
 type Data = {
   ready: boolean;
   lists: List[];
+  projects: Project[];
   items: Item[];
   completions: AllCompletions;
   progress: AllProgress;
@@ -44,6 +45,10 @@ type Data = {
   reorderLists: (ids: string[]) => Promise<void>;
   /** Deletes the list, its tasks, and their completions and step progress. */
   deleteList: (id: string) => Promise<void>;
+  addProject: (name: string) => Promise<string>;
+  updateProject: (id: string, patch: Partial<Omit<Project, 'id'>>) => Promise<void>;
+  /** Deletes the project; its tasks stay, just without a project. */
+  deleteProject: (id: string) => Promise<void>;
   addItem: (fields: Partial<Item> & { title: string }) => Promise<string>;
   updateItem: (id: string, patch: Partial<Item>) => Promise<void>;
   deleteItem: (id: string) => Promise<void>;
@@ -63,6 +68,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const today = useRealToday();
   const [lists, setLists] = useState<List[] | null>(null);
   const [items, setItems] = useState<Item[] | null>(null);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [completions, setCompletions] = useState<AllCompletions>({});
   const [progress, setProgress] = useState<AllProgress>({});
 
@@ -80,6 +86,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
       onSnapshot(col('lists'), (s) => {
         const ls = s.docs.map((d) => ({ ...(d.data() as Omit<List, 'id'>), id: d.id }));
         setLists(ls.sort((a, b) => a.order - b.order));
+      }),
+      onSnapshot(col('projects'), (s) => {
+        const ps = s.docs.map((d) => ({ ...(d.data() as Omit<Project, 'id'>), id: d.id }));
+        setProjects(ps.sort((a, b) => a.order - b.order));
       }),
       onSnapshot(col('items'), (s) => setItems(s.docs.map((d) => ({ ...(d.data() as Omit<Item, 'id'>), id: d.id })))),
       onSnapshot(col('completions'), (s) => {
@@ -109,6 +119,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     return {
       ready: lists !== null && items !== null,
       lists: ls,
+      projects,
       items: items ?? [],
       completions,
       progress,
@@ -125,7 +136,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
       updateList: async (id, patch) => {
         const old = ls.find((l) => l.id === id);
         const batch = writeBatch(db!);
-        batch.update(doc(col('lists'), id), patch);
+        // undefined means "clear this field", e.g. removing an icon.
+        batch.update(
+          doc(col('lists'), id),
+          Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, v === undefined ? deleteField() : v])),
+        );
         if (old && patch.name !== undefined && patch.name !== old.name)
           log(batch, listActivity({ id, name: patch.name }, 'list_renamed', now(), { oldName: old.name, newName: patch.name }));
         await batch.commit();
@@ -199,6 +214,42 @@ export function DataProvider({ children }: { children: ReactNode }) {
         }
         await batch.commit();
       },
+      addProject: async (name) => {
+        const order = projects.length ? Math.max(...projects.map((p) => p.order)) + 1 : 0;
+        const ref = doc(col('projects'));
+        const batch = writeBatch(db!);
+        batch.set(ref, { name, color: LIST_COLORS[projects.length % LIST_COLORS.length], order });
+        log(batch, projectActivity({ id: ref.id, name }, 'project_added', now()));
+        await batch.commit();
+        return ref.id;
+      },
+      updateProject: async (id, patch) => {
+        const old = projects.find((p) => p.id === id);
+        const batch = writeBatch(db!);
+        batch.update(
+          doc(col('projects'), id),
+          Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, v === undefined ? deleteField() : v])),
+        );
+        if (old)
+          for (const field of ['name', 'due'] as const)
+            if (field in patch && patch[field] !== old[field])
+              log(batch, projectActivity({ id, name: patch.name ?? old.name }, 'project_changed', now(), {
+                field,
+                oldValue: old[field],
+                newValue: patch[field],
+              }));
+        await batch.commit();
+      },
+      deleteProject: async (id) => {
+        const batch = writeBatch(db!);
+        batch.delete(doc(col('projects'), id));
+        const kept = (items ?? []).filter((i) => i.projectId === id);
+        for (const it of kept) batch.update(doc(col('items'), it.id), { projectId: deleteField() });
+        log(batch, projectActivity(projects.find((p) => p.id === id) ?? { id, name: '' }, 'project_deleted', now(), {
+          itemIds: kept.map((i) => i.id),
+        }));
+        await batch.commit();
+      },
       addItem: async (fields) => {
         const ref = doc(col('items'));
         const batch = writeBatch(db!);
@@ -220,7 +271,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
           Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, v === undefined ? deleteField() : v])),
         );
         const old = (items ?? []).find((i) => i.id === id);
-        if (old) patchActivities(old, patch, ls, now()).forEach((e) => log(batch, e));
+        const pname = (pid?: string) => projects.find((p) => p.id === pid)?.name;
+        if (old)
+          patchActivities(old, patch, ls, now()).forEach((e) =>
+            log(batch, e.action === 'project_set'
+              ? { ...e, details: { ...e.details, oldProjectName: pname(old.projectId) ?? null, newProjectName: pname(patch.projectId) ?? null } }
+              : e),
+          );
         await batch.commit();
       },
       deleteItem: async (id) => {
@@ -301,7 +358,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       },
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lists, items, completions, progress, today, uid]);
+  }, [lists, projects, items, completions, progress, today, uid]);
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

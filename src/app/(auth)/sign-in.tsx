@@ -40,6 +40,7 @@ export default function SignIn() {
     setError('');
     try {
       const fn = mode === 'in' ? signInWithEmailAndPassword : createUserWithEmailAndPassword;
+      // A new account lands on /verify-email (via index.tsx), which sends the 6-digit code.
       await fn(a, email.trim(), password);
     } catch (e) {
       setError(e instanceof Error ? e.message.replace(/^Firebase: /, '') : String(e));
@@ -52,7 +53,7 @@ export default function SignIn() {
   return (
     <ThemedView style={styles.fill}>
       <SafeAreaView style={styles.form}>
-        <ThemedText type="title" role="heading" aria-level={1}>
+        <ThemedText type="title" role="heading" aria-level={1} style={styles.title}>
           Tally
         </ThemedText>
         <TextInput
@@ -73,6 +74,10 @@ export default function SignIn() {
           autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
           value={password}
           onChangeText={setPassword}
+          returnKeyType="go"
+          onSubmitEditing={() => {
+            if (!busy) submit();
+          }}
         />
         {!!error && (
           <ThemedText style={styles.error} role="alert">
@@ -102,9 +107,11 @@ export default function SignIn() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  form: { flex: 1, justifyContent: 'center', gap: 12, padding: 24, maxWidth: 420, width: '100%', alignSelf: 'center' },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
-  btn: { backgroundColor: '#3354C4', borderRadius: 8, paddingVertical: 12, alignItems: 'center' },
+  // Rule 4: the 48px title gets more air below than the 8px between fields.
+  title: { marginBottom: 24 },
+  form: { flex: 1, justifyContent: 'center', gap: 8, padding: 32, maxWidth: 420, width: '100%', alignSelf: 'center' },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 8, fontSize: 16 },
+  btn: { backgroundColor: '#3354C4', borderRadius: 8, paddingVertical: 8, alignItems: 'center' },
   btnText: { color: '#fff', fontWeight: '600' },
   error: { color: '#B4492F' },
 });

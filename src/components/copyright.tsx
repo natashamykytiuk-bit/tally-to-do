@@ -16,6 +16,6 @@ export function Copyright() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignSelf: 'center', paddingVertical: 6 },
+  wrap: { alignSelf: 'center', paddingVertical: 8 },
   text: { fontSize: 11 },
 });

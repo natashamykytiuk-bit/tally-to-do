@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tally: icon options for lists and projects</title>
+<style>
+body{font-family:system-ui,sans-serif;color:#1b2233;max-width:760px;margin:2rem auto;padding:0 1rem}
+.g{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:4px 0 14px}
+.ic{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:8px;border:1px solid #0000001a;cursor:pointer}
+.ic:hover{background:#0000000d}
+.ic.on{border:2px solid #3354C4}
+.ic ion-icon{font-size:22px}
+.ic span{font-size:11px;color:#667089;text-align:center;line-height:1.2}
+.h{font-size:13px;color:#667089;margin:0}
+.nav{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;font-size:13px}
+</style>
+</head>
+<body>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:16px">
+<div id="groups"></div>
+<div>
+<p class="h" style="margin-bottom:8px">Sidebar preview</p>
+<div style="background:#f1efe8;border-radius:12px;padding:8px">
+<div class="nav"><ion-icon name="school-outline" style="color:#D4537E;font-size:16px"></ion-icon>CPEN 211</div>
+<div class="nav"><ion-icon name="calculator-outline" style="color:#378ADD;font-size:16px"></ion-icon>MATH 253</div>
+<div class="nav"><ion-icon name="briefcase-outline" style="color:#BA7517;font-size:16px"></ion-icon>Job search</div>
+<div class="nav"><ion-icon id="pvi" name="rocket-outline" style="color:#1D9E75;font-size:16px"></ion-icon><span>Your pick</span></div>
+<div class="nav"><span style="width:16px;text-align:center;color:#888780">●</span>No icon (dot)</div>
+</div>
+<p class="h" style="margin-top:10px;font-size:12px">Click any icon to try it in the preview.</p>
+</div>
+</div>
+<script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
+<script>
+const G={"School":["school","book","library","pencil","calculator","flask","code-slash","language"],
+"Work":["briefcase","laptop","document-text","mail","call","people","cash","stats-chart"],
+"Home and life":["home","cart","restaurant","bed","car","paw","leaf","construct"],
+"Health and fun":["barbell","heart","fitness","musical-notes","game-controller","airplane","camera","color-palette"],
+"Goals":["rocket","trophy","star","flag","bulb","calendar","time","sparkles"]};
+const root=document.getElementById('groups');let on=null;
+for(const [k,v] of Object.entries(G)){
+const h=document.createElement('p');h.className='h';h.textContent=k;root.appendChild(h);
+const g=document.createElement('div');g.className='g';
+for(const n of v){const d=document.createElement('div');d.className='ic';d.innerHTML=`<ion-icon name="${n}-outline"></ion-icon><span>${n.replace('-',' ')}</span>`;
+d.onclick=()=>{on&&on.classList.remove('on');d.classList.add('on');on=d;document.getElementById('pvi').setAttribute('name',n+'-outline');};
+if(n==='rocket'){d.classList.add('on');on=d;}g.appendChild(d);}
+root.appendChild(g);}
+</script>
+</body>
+</html>

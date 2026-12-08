@@ -3,6 +3,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ColorField } from '@/components/color-field';
+import { IconPicker } from '@/components/list-icon';
 import { usePalette } from '@/constants/tally';
 import type { List } from '@/lib/types';
 import { useData } from '@/providers/data';
@@ -52,6 +53,8 @@ export function ListSettings({
               />
               <Text style={[styles.label, { color: c.muted }]}>Colour</Text>
               <ColorField value={list.color} onChange={(color) => updateList(list.id, { color })} />
+              <Text style={[styles.label, { color: c.muted }]}>Icon</Text>
+              <IconPicker value={list.icon} color={list.color} onChange={(icon) => updateList(list.id, { icon })} />
               <View style={styles.foot}>
                 <Pressable
                   accessibilityRole="button"
@@ -94,10 +97,10 @@ const styles = StyleSheet.create({
   },
   scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(0,0,0,0.35)' },
   card: { width: '100%', maxWidth: 400, maxHeight: '90%', borderRadius: 14 },
-  body: { padding: 18, gap: 10 },
+  body: { padding: 16, gap: 8 },
   h: { fontSize: 18, fontWeight: '700' },
-  label: { fontSize: 13, marginTop: 4 },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 15 },
-  foot: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 6 },
-  btn: { borderRadius: 8, paddingHorizontal: 16, paddingVertical: 9 },
+  label: { fontSize: 13, marginTop: 8 },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 8, fontSize: 15 },
+  foot: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 8 },
+  btn: { borderRadius: 8, paddingHorizontal: 16, paddingVertical: 8 },
 });

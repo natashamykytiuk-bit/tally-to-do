@@ -38,13 +38,13 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
     borderWidth: 1,
     borderStyle: 'dashed',
     borderRadius: 10,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 4,
   },
-  compact: { paddingHorizontal: 8, gap: 6 },
-  input: { flex: 1, minWidth: 0, fontSize: 14, paddingVertical: 6 },
+  compact: { paddingHorizontal: 8, gap: 8 },
+  input: { flex: 1, minWidth: 0, fontSize: 14, paddingVertical: 8 },
 });

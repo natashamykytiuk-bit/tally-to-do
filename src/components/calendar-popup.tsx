@@ -227,7 +227,7 @@ export function CalendarPopup({ open, title, value, onPick, onClear, onClose, qu
   );
 }
 
-const CELL = 34;
+const CELL = 32;
 const styles = StyleSheet.create({
   // Absolute fill (react-native-web's Modal doesn't stretch flex: 1 children). Transparent: no dimming.
   layer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
@@ -235,16 +235,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     borderWidth: 1,
     borderRadius: 12,
-    padding: 10,
-    gap: 2,
+    padding: 8,
+    gap: 4,
     shadowOpacity: 0.16,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },
     elevation: 8,
   },
   title: { fontSize: 13, marginBottom: 4 },
-  quick: { flexDirection: 'row', gap: 6, marginBottom: 8 },
-  chip: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
+  quick: { flexDirection: 'row', gap: 8, marginBottom: 8 },
+  chip: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 8 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
   nav: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   month: { fontSize: 15, fontWeight: '600' },

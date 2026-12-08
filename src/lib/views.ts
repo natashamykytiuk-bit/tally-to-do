@@ -4,7 +4,7 @@ import { isDoneForToday, isNotToday } from './progress';
 import { occursOn, pendingMissed } from './recurrence';
 import type { CompletionMap, DateStr, Item } from './types';
 
-export type SmartView = 'myday' | 'plan' | 'planned' | 'habits' | 'nolist';
+export type SmartView = 'myday' | 'plan' | 'planned' | 'projects' | 'habits' | 'nolist';
 /** A smart view or a list id. */
 export type ViewId = SmartView | string;
 
@@ -12,6 +12,7 @@ export const SMART_VIEWS: { id: SmartView; icon: string; name: string }[] = [
   { id: 'myday', icon: '☀', name: 'My Day' },
   { id: 'plan', icon: '✎', name: 'Plan' },
   { id: 'planned', icon: '▦', name: 'Scheduled' },
+  { id: 'projects', icon: '◎', name: 'Projects' },
   { id: 'nolist', icon: '☰', name: 'Tasks' },
   { id: 'habits', icon: '↻', name: 'Habits' },
 ];
@@ -64,6 +65,8 @@ export function rowsFor(view: ViewId, items: Item[], today: DateStr, all: AllCom
       else if (item.done && item.due === today) rows.push(one());
     } else if (view === 'planned') {
       if (!item.rule && item.due) rows.push(one());
+    } else if (view === 'projects') {
+      if (!item.rule && item.projectId) rows.push(one());
     } else if (view === 'habits') {
       if (item.rule) rows.push(...habitRow(item, today, all));
     } else if (view === NO_LIST) {

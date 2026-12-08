@@ -12,6 +12,7 @@ import {
 
 
 import { DueButton, PlanButton } from '@/components/due-button';
+import { ListIcon } from '@/components/list-icon';
 import { useConfetti } from '@/components/confetti';
 import { ProgressCircle } from '@/components/progress-circle';
 import { ProgressMenu, type PointAnchor } from '@/components/progress-menu';
@@ -109,13 +110,17 @@ export function TaskRow(props: Props) {
     setEditing(false);
   };
 
-  const meta: { text: string; warn?: boolean }[] = [];
+  // `icon` draws a small icon before the text, in `color`.
+  const meta: { text: string; warn?: boolean; icon?: string; color?: string }[] = [];
   const steps = item.steps ?? [];
   const sc = stepCount(item, row.date, progress);
   if (restingToday) meta.push({ text: 'Done for today' });
   if (item.rule && item.notToday === today) meta.push({ text: 'Not today' });
   if (!done && fraction > 0 && fraction < 1) meta.push({ text: `${Math.round(fraction * 100)}%` });
-  if (list) meta.push({ text: list.name });
+  // The list label carries the task's icon, else the list's. In the list's own view only a task icon shows.
+  const mark = item.icon ?? list?.icon;
+  if (list) meta.push({ text: list.name, icon: mark, color: list.color });
+  else if (item.icon) meta.push({ text: '', icon: item.icon, color: c.muted });
   if (steps.length) meta.push({ text: `${sc.done} of ${sc.total}` });
   if (row.late && row.date) meta.push({ text: `Missed ${prettyDate(row.date)}`, warn: true });
   if (item.rule) meta.push({ text: `↻ ${scheduleText(item)}` });
@@ -132,7 +137,8 @@ export function TaskRow(props: Props) {
   return (
     <Pressable
       onPress={() => !justDragged() && onPress()}
-      accessibilityRole="button"
+      // On web a "button" role renders a <button>, which can't hold the row's own buttons.
+      accessibilityRole={Platform.OS === 'web' ? undefined : 'button'}
       accessibilityLabel={[
         item.title,
         done ? 'done' : '',
@@ -208,6 +214,12 @@ export function TaskRow(props: Props) {
             {meta.map((m, i) => (
               <Text key={i}>
                 {i > 0 && '  ·  '}
+                {m.icon && (
+                  <Text style={styles.metaIcon}>
+                    <ListIcon icon={m.icon} color={m.color ?? c.muted} size={13} />
+                    {m.text ? ' ' : ''}
+                  </Text>
+                )}
                 <Text style={m.warn && { color: c.warn, fontWeight: '600' }}>{m.text}</Text>
               </Text>
             ))}
@@ -272,11 +284,11 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
     borderRadius: 10,
     borderWidth: 1,
-    paddingVertical: 11,
-    paddingHorizontal: 14,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
     shadowOpacity: 0.06,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
@@ -284,7 +296,7 @@ const styles = StyleSheet.create({
   },
   // Sits over the card's left border; rounded to match the card's corners.
   strip: { position: 'absolute', left: -1, top: -1, bottom: -1, width: 4, borderTopLeftRadius: 10, borderBottomLeftRadius: 10 },
-  chk: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
+  chk: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1, minWidth: 0 },
   // Long words (e.g. "PrairieLearn") break instead of spilling out of narrow cards; web-only style.
   title: { fontSize: 15, overflowWrap: 'anywhere' } as object,
@@ -293,17 +305,18 @@ const styles = StyleSheet.create({
   titleHit: { alignSelf: 'flex-start', maxWidth: '100%' },
   titleInput: { borderBottomWidth: 1, paddingVertical: 0, marginVertical: -1 },
   strike: { textDecorationLine: 'line-through' },
-  steps: { marginTop: 6, gap: 4 },
+  steps: { marginTop: 8, gap: 4 },
   step: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start' },
   stepBox: { width: 16, height: 16, borderRadius: 4, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   stepTick: { color: '#fff', fontSize: 10, fontWeight: '700' },
   stepText: { fontSize: 13.5, flexShrink: 1, overflowWrap: 'anywhere' } as object,
-  meta: { fontSize: 12.5, marginTop: 2, overflowWrap: 'anywhere' } as object,
+  meta: { fontSize: 12.5, marginTop: 4, overflowWrap: 'anywhere' } as object,
+  metaIcon: { verticalAlign: 'middle' } as object,
   streak: {
     fontSize: 12,
     borderRadius: 20,
     paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingVertical: 4,
     overflow: 'hidden',
     fontVariant: ['tabular-nums'],
   },

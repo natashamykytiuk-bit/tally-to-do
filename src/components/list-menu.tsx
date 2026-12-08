@@ -59,5 +59,5 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     elevation: 4,
   },
-  item: { paddingHorizontal: 12, paddingVertical: 8 },
+  item: { paddingHorizontal: 16, paddingVertical: 8 },
 });
