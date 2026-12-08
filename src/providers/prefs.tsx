@@ -17,6 +17,9 @@ export type Prefs = {
   mydayOrder?: string[];
   /** Each day's task order (My Day row keys), set by dragging in Plan or My Day. My Day uses today's. */
   dayOrder?: Record<string, string[]>;
+  /** Each list's sort mode and dragged order (item ids), keyed by list id. */
+  listSort?: Record<string, SortMode>;
+  listOrder?: Record<string, string[]>;
   /** On wide screens, the sidebar is collapsed so tasks get the full width. */
   sidebarHidden?: boolean;
 };

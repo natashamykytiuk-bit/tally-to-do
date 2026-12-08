@@ -34,7 +34,7 @@ import { usePalette, WIDE_BREAKPOINT } from '@/constants/tally';
 import { addDaysStr, prettyDate, weekLabel, weekStart } from '@/lib/dates';
 import { movePlanDay, plansOf, plansPatch } from '@/lib/plan';
 import { fractionOf, isDoneForToday, overallProgress } from '@/lib/progress';
-import type { DateStr } from '@/lib/types';
+import type { DateStr, Item } from '@/lib/types';
 import { mergeOrder, SORT_MODES, sortRows, type SortMode } from '@/lib/reorder';
 import {
   isRowDone,
@@ -53,8 +53,9 @@ import { DataProvider, useData } from '@/providers/data';
 import { usePrefs } from '@/providers/prefs';
 
 export default function Home() {
-  const { user } = useAuth();
+  const { user, needsVerification } = useAuth();
   if (!user) return <Redirect href="/sign-in" />;
+  if (needsVerification) return <Redirect href="/verify-email" />;
   return (
     <DataProvider>
       <ConfettiProvider>
@@ -223,6 +224,12 @@ type MainProps = {
   onEditList: (listId: string) => void;
 };
 
+/** The next day the item is planned for (today or later), else its latest past one. */
+function nextPlan(item: Item, today: DateStr): DateStr | undefined {
+  const days = [...plansOf(item)].sort();
+  return days.find((d) => d >= today) ?? days[days.length - 1];
+}
+
 function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList }: MainProps) {
   const c = usePalette();
   const { lists, items, today, completions, progress, addItem, updateItem, toggle, toggleStep } = useData();
@@ -231,7 +238,8 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList }: 
   const [planWeekStart, setPlanWeekStart] = useState(() => weekStart(today));
   const thisWeek = weekStart(today);
   const { prefs, setPrefs } = usePrefs();
-  const sortMode: SortMode = prefs.mydaySort ?? 'custom';
+  const listSortMode: SortMode = prefs.listSort?.[view] ?? 'custom';
+  const sortMode: SortMode = view === 'myday' ? (prefs.mydaySort ?? 'custom') : listSortMode;
   // A day's saved order; today's falls back to the older My Day-only order.
   const orderOf = (date: DateStr) => prefs.dayOrder?.[date] ?? (date === today ? prefs.mydayOrder : undefined) ?? [];
   const [draft, setDraft] = useState('');
@@ -326,6 +334,7 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList }: 
         key: keyOf(r),
         title: r.item.title,
         due: r.item.due,
+        planned: nextPlan(r.item, today),
         created: r.item.createdAt?.toMillis?.(),
       })),
       sortMode,
@@ -335,6 +344,32 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList }: 
       <ReorderList
         entries={sorted.map((s) => ({ key: s.key, render: () => renderRow(s.row) }))}
         onReorder={(keys) => setPrefs({ mydaySort: 'custom', dayOrder: { ...prefs.dayOrder, [today]: keys } })}
+        onDragging={setDragging}
+      />
+    );
+  } else if (list) {
+    // A list: sorted by its chosen mode; dragging sets its own order (switches its sort to "My order").
+    const sorted = sortRows(
+      open.map((r) => ({
+        row: r,
+        key: r.item.id,
+        title: r.item.title,
+        due: r.item.due,
+        planned: nextPlan(r.item, today),
+        created: r.item.createdAt?.toMillis?.(),
+      })),
+      listSortMode,
+      prefs.listOrder?.[list.id] ?? [],
+    );
+    body = (
+      <ReorderList
+        entries={sorted.map((s) => ({ key: s.key, render: () => renderRow(s.row) }))}
+        onReorder={(keys) =>
+          setPrefs({
+            listSort: { ...prefs.listSort, [list.id]: 'custom' },
+            listOrder: { ...prefs.listOrder, [list.id]: keys },
+          })
+        }
         onDragging={setDragging}
       />
     );
@@ -406,7 +441,7 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList }: 
                 </Pressable>
               )}
             </View>
-            {!!subtitle && <Text style={{ color: c.muted, marginTop: 2 }}>{subtitle}</Text>}
+            {!!subtitle && <Text style={{ color: c.muted, marginTop: 4 }}>{subtitle}</Text>}
           </View>
           {view === 'plan' && (
             <View style={styles.weekNav} role="toolbar" aria-label="Choose week">
@@ -443,6 +478,17 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList }: 
                 ]}>
                 <Ionicons name="chevron-forward" size={18} color={c.ink} />
               </Pressable>
+            </View>
+          )}
+          {list && (
+            <View style={styles.sort}>
+              <Text style={{ color: c.muted, fontSize: 13 }}>Sort</Text>
+              <Dropdown
+                label={`Sort ${list.name}`}
+                value={listSortMode}
+                options={SORT_MODES}
+                onChange={(m) => setPrefs({ listSort: { ...prefs.listSort, [list.id]: m } })}
+              />
             </View>
           )}
           {view === 'myday' && (
@@ -545,19 +591,19 @@ const styles = StyleSheet.create({
   // The screen is a row, so centre the column horizontally from a wrapper (alignSelf would centre it vertically).
   mainWrap: { flex: 1, alignItems: 'center' },
   main: {
-    paddingHorizontal: 20,
-    paddingTop: 18,
-    paddingBottom: 12,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 16,
     maxWidth: 900,
     width: '100%',
   },
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
   menu: { paddingTop: 4 },
-  sort: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingTop: 6, zIndex: 30 },
+  sort: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingTop: 8, zIndex: 30 },
   // The week needs more room than a single list.
   mainWide: { maxWidth: 1400 },
   mainFull: { maxWidth: 1800 },
-  weekNav: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 6 },
+  weekNav: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 8 },
   weekBtn: {
     height: 32,
     minWidth: 32,
@@ -566,38 +612,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  weekToday: { paddingHorizontal: 10 },
-  dayPie: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  weekToday: { paddingHorizontal: 8 },
+  dayPie: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dayPieText: { fontSize: 13, fontVariant: ['tabular-nums'] },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
-  edit: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  edit: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
   h1: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
-  gap: { gap: 6 },
-  listPad: { paddingTop: 12, paddingBottom: 10 },
+  gap: { gap: 8 },
+  listPad: { paddingTop: 16, paddingBottom: 16 },
   group: {
     fontSize: 12,
     fontWeight: '600',
     letterSpacing: 0.7,
-    marginTop: 12,
-    marginBottom: 2,
+    marginTop: 16,
+    marginBottom: 0,
     marginHorizontal: 4,
   },
-  empty: { textAlign: 'center', paddingVertical: 40 },
+  empty: { textAlign: 'center', paddingVertical: 32 },
   add: {
     flexDirection: 'row',
     gap: 8,
     borderRadius: 10,
-    paddingVertical: 6,
-    paddingRight: 6,
-    paddingLeft: 14,
+    paddingVertical: 8,
+    paddingRight: 8,
+    paddingLeft: 16,
     marginTop: 16,
     shadowOpacity: 0.06,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
   },
-  addInput: { flex: 1, minWidth: 0, fontSize: 15, paddingVertical: 6 },
-  repeat: { borderRadius: 8, paddingHorizontal: 10, justifyContent: 'center' },
-  btn: { borderRadius: 8, paddingHorizontal: 14, justifyContent: 'center' },
+  addInput: { flex: 1, minWidth: 0, fontSize: 15, paddingVertical: 4 },
+  repeat: { borderRadius: 8, paddingHorizontal: 8, justifyContent: 'center' },
+  btn: { borderRadius: 8, paddingHorizontal: 16, justifyContent: 'center' },
   btnText: { color: '#fff', fontWeight: '600' },
 });

@@ -24,20 +24,21 @@ export function zoneAt(zones: Zone[], y: number): string | null {
   return best.key;
 }
 
-export type SortMode = 'custom' | 'due' | 'created' | 'az';
+export type SortMode = 'custom' | 'planned' | 'due' | 'created' | 'az';
 
 export const SORT_MODES: { value: SortMode; label: string }[] = [
   { value: 'custom', label: 'My order' },
+  { value: 'planned', label: 'Date planned' },
   { value: 'due', label: 'Due date' },
   { value: 'created', label: 'Date created' },
   { value: 'az', label: 'A to Z' },
 ];
 
-type Sortable = { key: string; title: string; due?: string; created?: number };
+type Sortable = { key: string; title: string; due?: string; planned?: string; created?: number };
 
 /**
  * Orders rows for display. `custom` follows `order` (row keys), with rows not in it after, in their
- * incoming order. `due`: soonest first, undated last. `created`: newest first. `az`: by title.
+ * incoming order. `planned`: next work day first, unplanned last. `due`: soonest first, undated last. `created`: newest first. `az`: by title.
  * Ties keep their incoming order.
  */
 export function sortRows<T extends Sortable>(rows: T[], mode: SortMode, order: string[] = []): T[] {
@@ -49,6 +50,8 @@ export function sortRows<T extends Sortable>(rows: T[], mode: SortMode, order: s
     const at = (r: T) => pos.get(r.key) ?? Infinity;
     return out.sort((a, b) => (at(a) === at(b) ? stable(a, b) : at(a) - at(b)));
   }
+  if (mode === 'planned')
+    return out.sort((a, b) => (a.planned ?? '9').localeCompare(b.planned ?? '9') || stable(a, b));
   if (mode === 'due') return out.sort((a, b) => (a.due ?? '9').localeCompare(b.due ?? '9') || stable(a, b));
   if (mode === 'created') return out.sort((a, b) => (b.created ?? -1) - (a.created ?? -1) || stable(a, b));
   return out.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true }) || stable(a, b));
