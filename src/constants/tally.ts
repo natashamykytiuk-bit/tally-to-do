@@ -35,6 +35,8 @@ const dark: typeof light = {
 export type Palette = typeof light;
 
 /** Whether the app is currently dark, after applying the user's theme choice. */
+import { readableAccent } from '@/lib/color';
+
 export function useIsDark(): boolean {
   const system = useColorScheme();
   const { theme } = usePrefs().prefs;
@@ -47,7 +49,10 @@ export function usePalette(): Palette {
   const { accent } = usePrefs().prefs;
   const base = isDark ? dark : light;
   // A soft tint of the accent for chips and selected states (hex + alpha).
-  return accent ? { ...base, accent, accentSoft: accent + (isDark ? '38' : '24') } : base;
+  if (!accent) return base;
+  // Lighten a dark accent in dark mode (darken a pale one in light mode) so it stays visible.
+  const shown = readableAccent(accent, base.panel, isDark);
+  return { ...base, accent: shown, accentSoft: shown + (isDark ? '38' : '24') };
 }
 
 /** Sidebar is permanent at or above this width, a drawer below it. */
