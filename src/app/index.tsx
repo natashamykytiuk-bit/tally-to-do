@@ -556,7 +556,7 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList, on
           </Pressable>
         </View>
         <ScrollView
-          style={styles.fill}
+          style={[styles.fill, styles.listBleed]}
           contentContainerStyle={[styles.gap, styles.listPad]}
           scrollEnabled={!dragging}
           keyboardShouldPersistTaps="handled">
@@ -633,7 +633,9 @@ const styles = StyleSheet.create({
   edit: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
   h1: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
   gap: { gap: 8 },
-  listPad: { paddingTop: 16, paddingBottom: 16 },
+  // Bleed into the column's side padding so the scrollbar sits at its edge, not over rows.
+  listPad: { paddingTop: 16, paddingBottom: 16, paddingHorizontal: 16 },
+  listBleed: { marginHorizontal: -16 },
   group: {
     fontSize: 12,
     fontWeight: '600',

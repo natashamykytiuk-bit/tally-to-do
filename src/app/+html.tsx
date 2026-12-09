@@ -18,7 +18,7 @@ export default function Root({ children }: PropsWithChildren) {
         <style
           dangerouslySetInnerHTML={{
             __html:
-              'body{background:#F3F5F9}@media (prefers-color-scheme:dark){body{background:#141821}}input:focus,textarea:focus{outline:none}',
+              'body{background:#F3F5F9}@media (prefers-color-scheme:dark){body{background:#141821}}input:focus,textarea:focus{outline:none}*{scrollbar-width:thin;scrollbar-color:#C9CFDA transparent}@media (prefers-color-scheme:dark){*{scrollbar-color:#3A4150 transparent}}',
           }}
         />
       </head>
