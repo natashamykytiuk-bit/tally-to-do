@@ -100,7 +100,11 @@ export function Sidebar({ view, onSelect, onListMenu, onSettings, onHide }: Prop
 
   return (
     <View style={[styles.side, { backgroundColor: c.side }]} role="navigation" aria-label="Lists and views">
-      <ScrollView contentContainerStyle={styles.scroll} scrollEnabled={!drag}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        scrollEnabled={!drag}
+        // Web: thin, theme-coloured scrollbar flush with the sidebar edge.
+        style={{ scrollbarWidth: 'thin', scrollbarColor: `${c.line} transparent` } as object}>
         <View style={styles.brandRow}>
           <Text style={[styles.brand, { color: c.ink }]} accessibilityRole="header" aria-level={1} aria-label="Tally">
             Tally<Text style={{ color: c.accent }}>.</Text>
@@ -139,6 +143,7 @@ export function Sidebar({ view, onSelect, onListMenu, onSettings, onHide }: Prop
           );
         })}
       </ScrollView>
+      <View style={styles.foot}>
       <View style={styles.newList}>
         <TextInput
           value={name}
@@ -168,13 +173,15 @@ export function Sidebar({ view, onSelect, onListMenu, onSettings, onHide }: Prop
         <Text style={[styles.label, { color: c.ink }]}>Settings</Text>
       </Pressable>
       <Copyright />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  side: { flex: 1, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 16 },
-  scroll: { gap: 4 },
+  side: { flex: 1, paddingTop: 16, paddingBottom: 16 },
+  scroll: { gap: 4, paddingHorizontal: 16 },
+  foot: { paddingHorizontal: 16 },
   brandRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   hide: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginTop: -4 },
   brand: { fontSize: 18, fontWeight: '700', paddingHorizontal: 8, paddingBottom: 16 },
