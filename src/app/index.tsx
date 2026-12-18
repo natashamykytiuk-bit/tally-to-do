@@ -167,7 +167,8 @@ function TallyScreen() {
       )}
       {!wide && (
         <Modal visible={!!selected} transparent animationType="slide" onRequestClose={close}>
-          <View style={styles.sheetWrap}>
+          {/* Modals render outside the app root, so step dragging needs its own gesture root. */}
+          <GestureHandlerRootView style={styles.sheetWrap}>
             <Pressable
               accessibilityRole="button"
               style={styles.scrim}
@@ -177,7 +178,7 @@ function TallyScreen() {
             <SafeAreaView style={[styles.sheet, { backgroundColor: c.side }]} edges={['bottom']}>
               {selected && <TaskDetail item={selected} onClose={close} />}
             </SafeAreaView>
-          </View>
+          </GestureHandlerRootView>
         </Modal>
       )}
       {!wide && (

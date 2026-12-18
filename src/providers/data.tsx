@@ -57,6 +57,8 @@ type Data = {
   addStep: (item: Item, title: string) => Promise<void>;
   renameStep: (item: Item, stepId: string, title: string) => Promise<void>;
   removeStep: (item: Item, stepId: string) => Promise<void>;
+  /** Saves the steps in the order of `ids`. */
+  reorderSteps: (item: Item, ids: string[]) => Promise<void>;
   /** Ticks a step (per occurrence for recurring items); ticking the last one checks off the task. */
   toggleStep: (item: Item, stepId: string, date: DateStr | null) => Promise<void>;
 };
@@ -328,6 +330,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
         }),
       removeStep: (item, stepId) =>
         updateDoc(doc(col('items'), item.id), { steps: (item.steps ?? []).filter((s) => s.id !== stepId) }),
+      reorderSteps: (item, ids) => {
+        const byId = new Map((item.steps ?? []).map((s) => [s.id, s]));
+        return updateDoc(doc(col('items'), item.id), { steps: ids.map((id) => byId.get(id)!).filter(Boolean) });
+      },
       toggleStep: async (item, stepId, date) => {
         const finish = completesTask(item, stepId, date, progress);
         const batch = writeBatch(db!);
