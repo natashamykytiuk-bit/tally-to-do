@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { usePalette } from '@/constants/tally';
@@ -25,10 +25,6 @@ export function StepsEditor({ item }: { item: Item }) {
 
   // Dragging a step by its grip. Other steps shift to make room, like the sidebar's lists.
   const [drag, setDrag] = useState<{ id: string; start: number; dy: number } | null>(null);
-  const dragRef = useRef(drag);
-  useEffect(() => {
-    dragRef.current = drag;
-  }, [drag]);
   const [stride, setStride] = useState(28);
   const ids = steps.map((s) => s.id);
   const target = drag ? dropIndex(drag.start, drag.dy, stride, ids.length) : 0;
@@ -37,12 +33,10 @@ export function StepsEditor({ item }: { item: Item }) {
     rowDrag()
       .onStart(() => setDrag({ id, start: index, dy: 0 }))
       .onUpdate((e) => setDrag((d) => d && { ...d, dy: e.translationY }))
-      .onEnd(() => {
+      .onEnd((e) => {
         markDragged();
-        const d = dragRef.current;
-        if (!d) return;
-        const to = dropIndex(d.start, d.dy, stride, ids.length);
-        if (to !== d.start) reorderSteps(item, moveIndex(ids, d.start, to));
+        const to = dropIndex(index, e.translationY, stride, ids.length);
+        if (to !== index) reorderSteps(item, moveIndex(ids, index, to));
       })
       .onFinalize(() => setDrag(null));
 

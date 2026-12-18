@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 
@@ -32,8 +32,6 @@ export function Sidebar({ view, onSelect, onListMenu, onSettings, onHide }: Prop
 
   // Dragging a list row. `dy` is how far it has moved; other lists shift to make room.
   const [drag, setDrag] = useState<{ id: string; start: number; dy: number } | null>(null);
-  const dragRef = useRef(drag);
-  dragRef.current = drag;
   const [stride, setStride] = useState(40); // one row's height + the gap, measured below
   const ids = lists.map((l) => l.id);
   const target = drag ? dropIndex(drag.start, drag.dy, stride, ids.length) : 0;
@@ -43,12 +41,10 @@ export function Sidebar({ view, onSelect, onListMenu, onSettings, onHide }: Prop
     rowDrag()
       .onStart(() => setDrag({ id, start: index, dy: 0 }))
       .onUpdate((e) => setDrag((d) => d && { ...d, dy: e.translationY }))
-      .onEnd(() => {
+      .onEnd((e) => {
         markDragged(); // only runs after a real drag, not a plain click
-        const d = dragRef.current;
-        if (!d) return;
-        const to = dropIndex(d.start, d.dy, stride, ids.length);
-        if (to !== d.start) reorderLists(moveIndex(ids, d.start, to));
+        const to = dropIndex(index, e.translationY, stride, ids.length);
+        if (to !== index) reorderLists(moveIndex(ids, index, to));
       })
       .onFinalize(() => {
         setDrag(null);
