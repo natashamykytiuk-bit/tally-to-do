@@ -10,13 +10,19 @@ import { usePalette } from '@/constants/tally';
 import { addDaysStr, dow, prettyDate } from '@/lib/dates';
 import { markedToday, markTodayPatch, plansOf, plansPatch, togglePlanDay } from '@/lib/plan';
 import { isDoneForToday } from '@/lib/progress';
+import { projectFinished } from '@/lib/projects';
 import type { Item } from '@/lib/types';
 import { useData } from '@/providers/data';
 
 /** Edit panel for one task. Rendered as a side panel (wide) or bottom sheet (phone) by the screen. */
 export function TaskDetail({ item, onClose }: { item: Item; onClose: () => void }) {
   const c = usePalette();
-  const { lists, projects, today, completions, updateItem, deleteItem } = useData();
+  const { lists, projects, items, today, completions, updateItem, deleteItem } = useData();
+  // Finished projects fold away under a toggle, except the one this task is already in.
+  const [showFinished, setShowFinished] = useState(false);
+  const finishedIds = new Set(projects.filter((p) => p.id !== item.projectId && projectFinished(items, p.id)).map((p) => p.id));
+  const activeProjects = projects.filter((p) => !finishedIds.has(p.id));
+  const finishedProjects = projects.filter((p) => finishedIds.has(p.id));
   const [title, setTitle] = useState(item.title);
   const [notes, setNotes] = useState(item.notes ?? '');
   useEffect(() => {
@@ -49,6 +55,21 @@ export function TaskDetail({ item, onClose }: { item: Item; onClose: () => void 
     { borderColor: on ? c.accent : c.line, backgroundColor: on ? c.accent : c.bg },
   ];
   const chipText = (on: boolean) => ({ color: on ? '#fff' : c.ink, fontSize: 13 });
+  const projectChip = (p: (typeof projects)[number], finished = false) => {
+    const on = p.id === item.projectId;
+    return (
+      <Pressable
+        accessibilityRole="radio"
+        accessibilityLabel={`Project: ${p.name}${finished ? ', finished' : ''}`}
+        accessibilityState={{ checked: on }}
+        key={p.id}
+        onPress={() => set({ projectId: p.id })}
+        style={[chip(on), finished && { opacity: 0.6 }]}>
+        <ListIcon icon={p.icon} color={on ? '#fff' : p.color} size={14} />
+        <Text style={[chipText(on), finished && { textDecorationLine: 'line-through' }]}>{p.name}</Text>
+      </Pressable>
+    );
+  };
 
   return (
     <ScrollView
@@ -99,7 +120,21 @@ export function TaskDetail({ item, onClose }: { item: Item; onClose: () => void 
 
       {!item.rule && (
         <View style={card}>
-          <Text style={label}>Project</Text>
+          <View style={styles.labelRow}>
+            <Text style={label}>Project</Text>
+            {finishedProjects.length > 0 && (
+              <Pressable
+                onPress={() => setShowFinished(!showFinished)}
+                hitSlop={6}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: showFinished }}
+                style={({ hovered }) => [styles.finishedToggle, hovered && { opacity: 1 }]}>
+                <Text style={[styles.finishedLabel, { color: c.muted }]}>
+                  {showFinished ? 'Hide finished' : `Show finished (${finishedProjects.length})`}
+                </Text>
+              </Pressable>
+            )}
+          </View>
           <View style={styles.chips} role="radiogroup" aria-label="Project">
             <Pressable
               accessibilityRole="radio"
@@ -109,19 +144,16 @@ export function TaskDetail({ item, onClose }: { item: Item; onClose: () => void 
               style={chip(!item.projectId)}>
               <Text style={chipText(!item.projectId)}>None</Text>
             </Pressable>
-            {projects.map((p) => (
-              <Pressable
-                accessibilityRole="radio"
-                accessibilityLabel={`Project: ${p.name}`}
-                accessibilityState={{ checked: p.id === item.projectId }}
-                key={p.id}
-                onPress={() => set({ projectId: p.id })}
-                style={chip(p.id === item.projectId)}>
-                <ListIcon icon={p.icon} color={p.id === item.projectId ? '#fff' : p.color} size={14} />
-                <Text style={chipText(p.id === item.projectId)}>{p.name}</Text>
-              </Pressable>
-            ))}
+            {activeProjects.map((p) => projectChip(p))}
           </View>
+          {showFinished && finishedProjects.length > 0 && (
+            <>
+              <View style={[styles.divider, { backgroundColor: c.line }]} />
+              <View style={styles.chips} role="radiogroup" aria-label="Finished projects">
+                {finishedProjects.map((p) => projectChip(p, true))}
+              </View>
+            </>
+          )}
           {!projects.length && (
             <Text style={[styles.hint, { color: c.muted }]}>Create a project in the Projects view to group tasks toward a goal.</Text>
           )}
@@ -306,6 +338,10 @@ const styles = StyleSheet.create({
   },
   label: { fontSize: 13 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  finishedToggle: { opacity: 0.85 },
+  finishedLabel: { fontSize: 12.5 },
+  divider: { height: 1, marginVertical: 4 },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
