@@ -1,14 +1,14 @@
 # Tally
 
-Tally is a to-do list and habit tracker, loosely modelled on Microsoft To Do. Homework and one-off tasks go into lists, one per class or project. Recurring tasks are added once with how often they repeat, and they show up in My Day on the right days. A missed habit either carries over or drops off, and each habit keeps a streak.
+Tally is a to-do list and habit tracker, which I designed to allow for more effective time management and task organization. Homework and one-off tasks go into lists, one per class or project. Recurring tasks are added once with how often they repeat, and they show up in My Day on the right days. A missed habit either carries over or drops off, and each habit keeps a streak.
 
 Live site: https://tally-to-do.web.app
 
 ## Why I built this
 
-I have ADHD, and I built Tally because I couldn't find a to-do app that worked with the way I think. Most task managers present everything as one long list. For me, that list is overwhelming to look at, and it doesn't answer the questions I actually need answered: what should I work on today, and when do I need to start something that's due next week? A due date on its own isn't a plan.
+I built Tally because I couldn't find a to-do app that worked with the way I think. Most task managers present everything as one long list. For me, that list is overwhelming to look at, and it doesn't answer the questions I actually need answered: what should I work on today, and when do I need to start something that's due next week? A due date on its own isn't a plan.
 
-Tally is designed around planning ahead and managing time, rather than just recording tasks. My Day shows only what matters today: the work I planned for today, anything due, and today's habits. The Plan view is where the planning happens. Larger assignments can be spread across the days I'll work on them, each day's tasks can be put in order, and anything due soon that doesn't have a plan yet is flagged at the top of the week.
+Tally is designed around planning ahead and managing time, rather than just recording tasks. My Day shows only what matters today: the work I planned for today, anything due, things I did not complete yesterday, and today's habits. I can then plan out how to distribute tasks in the Plan view. Larger assignments can be spread across the days I'll work on them, each day's tasks can be put in order, and anything due soon that doesn't have a plan yet is flagged at the top of the week.
 
 I also designed it to give credit for progress, not just completion. Steps, partial progress, "Done for today" and the daily progress pie all show work that is underway. Off days are expected, so a habit can be skipped with "Not today" or carried over when it's missed, without derailing the rest of the plan. Streaks and a small confetti burst add some positive reinforcement when things get done.
 
