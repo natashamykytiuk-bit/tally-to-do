@@ -169,3 +169,15 @@ test('planDayTasks counts finished tasks too, and today includes carried-over wo
   expect(planDayTasks(t, TUE, TUE).map((i) => i.id)).toEqual(['c']);
   expect(planDayTasks(t, '2026-09-24', TUE)).toEqual([]);
 });
+
+describe('visibleItems', () => {
+  const { visibleItems } = require('../views');
+  const lists = [{ id: 'a' }, { id: 'b', archived: true }];
+  const its = [{ id: '1', title: 'x', listId: 'a' }, { id: '2', title: 'y', listId: 'b' }, { id: '3', title: 'z' }];
+  it('hides archived-list tasks from smart views', () => {
+    expect(visibleItems('myday', its, lists).map((i: { id: string }) => i.id)).toEqual(['1', '3']);
+  });
+  it('keeps them in the archived list itself', () => {
+    expect(visibleItems('b', its, lists)).toHaveLength(3);
+  });
+});

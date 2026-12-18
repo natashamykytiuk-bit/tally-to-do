@@ -45,6 +45,7 @@ import {
   PLANNED_GROUPS,
   plannedGroup,
   rowsFor,
+  visibleItems,
   SMART_VIEWS,
   type Row,
   type ViewId,
@@ -198,6 +199,11 @@ function TallyScreen() {
         anchor={menu?.anchor ?? null}
         onClose={() => setMenu(null)}
         onEdit={() => menu && setEditListId(menu.listId)}
+        archived={!!listById(menu?.listId ?? null)?.archived}
+        onArchive={() => {
+          const l = menu && listById(menu.listId);
+          if (l) data.updateList(l.id, { archived: l.archived ? undefined : true });
+        }}
         onDelete={() => menu && setDeleteListId(menu.listId)}
       />
       <ListSettings
@@ -241,7 +247,7 @@ function nextPlan(item: Item, today: DateStr): DateStr | undefined {
 
 function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList, onEditProject }: MainProps) {
   const c = usePalette();
-  const { lists, items, today, completions, progress, addItem, addProject, updateItem, toggle, toggleStep } = useData();
+  const { lists, items: allItems, today, completions, progress, addItem, addProject, updateItem, toggle, toggleStep } = useData();
   const [showDone, setShowDone] = useState(true);
   const [dragging, setDragging] = useState(false);
   const [planWeekStart, setPlanWeekStart] = useState(() => weekStart(today));
@@ -258,6 +264,7 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList, on
   const canRepeat = view !== 'habits' && view !== 'planned' && view !== 'plan' && view !== 'projects';
   const addsHabit = view === 'habits' || (canRepeat && repeat);
 
+  const items = visibleItems(view, allItems, lists);
   const list = lists.find((l) => l.id === view);
   const title = SMART_VIEWS.find((s) => s.id === view)?.name ?? list?.name ?? '';
   const subtitle =

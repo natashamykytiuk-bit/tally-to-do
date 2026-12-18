@@ -4,7 +4,9 @@ import type { Timestamp } from 'firebase/firestore';
 export type DateStr = string;
 
 /** `icon` is an Ionicons name from ICONS (shown instead of the colour dot). */
-export type List = { id: string; name: string; color: string; order: number; icon?: string };
+export type List = { id: string; name: string; color: string; order: number; icon?: string;
+  /** Hidden from the sidebar's main lists; its tasks stay out of the smart views. */
+  archived?: boolean };
 
 /** users/{uid}/projects/{id}: groups one-off tasks across lists, with its own due date. */
 export type Project = { id: string; name: string; color: string; order: number; due?: DateStr; icon?: string };

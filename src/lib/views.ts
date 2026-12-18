@@ -22,6 +22,13 @@ export const NO_LIST = 'nolist';
 
 export const isSmartView = (v: ViewId): v is SmartView => SMART_VIEWS.some((s) => s.id === v);
 
+/** Items a view may show: smart views leave out tasks in archived lists; a list view shows its own. */
+export function visibleItems(view: ViewId, items: Item[], lists: { id: string; archived?: boolean }[]): Item[] {
+  if (!isSmartView(view)) return items;
+  const archived = new Set(lists.filter((l) => l.archived).map((l) => l.id));
+  return archived.size ? items.filter((i) => !i.listId || !archived.has(i.listId)) : items;
+}
+
 /**
  * One row on screen. For recurring items `date` is the occurrence it checks off
  * (null = not scheduled today, checkbox disabled).

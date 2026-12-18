@@ -13,7 +13,7 @@ import {
 } from "@/lib/projects";
 import type { Item, Project } from "@/lib/types";
 import { mergeOrder, sortRows } from "@/lib/reorder";
-import type { Row } from "@/lib/views";
+import { visibleItems, type Row } from "@/lib/views";
 import { useData } from "@/providers/data";
 import { usePrefs } from "@/providers/prefs";
 
@@ -27,7 +27,8 @@ type Props = {
 /** The Projects view: each project is an outlined box with its due date, progress bar and tasks. */
 export function ProjectBoard({ renderRow, onEdit, onDragging }: Props) {
   const c = usePalette();
-  const { projects, items, progress, today, addItem } = useData();
+  const { projects, lists, items: allItems, progress, today, addItem } = useData();
+  const items = visibleItems('projects', allItems, lists);
   const [showDone, setShowDone] = useState(false);
   const { prefs, setPrefs } = usePrefs();
 

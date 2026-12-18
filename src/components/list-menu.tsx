@@ -9,11 +9,15 @@ export function ListMenu({
   anchor,
   onClose,
   onEdit,
+  onArchive,
+  archived,
   onDelete,
 }: {
   anchor: MenuAnchor | null;
   onClose: () => void;
   onEdit: () => void;
+  onArchive: () => void;
+  archived: boolean;
   onDelete: () => void;
 }) {
   const c = usePalette();
@@ -39,6 +43,7 @@ export function ListMenu({
             { left: anchor.x, top: anchor.y, backgroundColor: c.panel, borderColor: c.line, shadowColor: c.ink },
           ]}>
           {item('Edit list…', c.ink, onEdit)}
+          {item(archived ? 'Unarchive list' : 'Archive list', c.ink, onArchive)}
           {item('Delete list…', c.warn, onDelete)}
         </View>
       )}

@@ -9,7 +9,7 @@ import type { MenuAnchor } from '@/components/list-menu';
 import { usePalette } from '@/constants/tally';
 import { justDragged, markDragged, rowDrag, rowTouchAction } from '@/lib/drag';
 import { dropIndex, moveIndex } from '@/lib/reorder';
-import { SMART_VIEWS, openCount, type ViewId } from '@/lib/views';
+import { SMART_VIEWS, openCount, visibleItems, type ViewId } from '@/lib/views';
 import { useData } from '@/providers/data';
 
 type Props = {
@@ -24,8 +24,11 @@ type Props = {
 
 export function Sidebar({ view, onSelect, onListMenu, onSettings, onHide }: Props) {
   const c = usePalette();
-  const { lists, items, today, completions, addList, reorderLists } = useData();
+  const { lists: allLists, items, today, completions, addList, reorderLists } = useData();
+  const lists = allLists.filter((l) => !l.archived);
+  const archived = allLists.filter((l) => l.archived);
   const [name, setName] = useState('');
+  const [showArchived, setShowArchived] = useState(false);
 
   // Dragging a list row. `dy` is how far it has moved; other lists shift to make room.
   const [drag, setDrag] = useState<{ id: string; start: number; dy: number } | null>(null);
@@ -53,7 +56,7 @@ export function Sidebar({ view, onSelect, onListMenu, onSettings, onHide }: Prop
 
   const nav = (id: ViewId, icon: React.ReactNode, label: string, isList = false) => {
     const on = view === id;
-    const n = openCount(id, items, today, completions);
+    const n = openCount(id, visibleItems(id, items, allLists), today, completions);
     return (
       <Pressable
         key={id}
@@ -142,6 +145,28 @@ export function Sidebar({ view, onSelect, onListMenu, onSettings, onHide }: Prop
             </GestureDetector>
           );
         })}
+        {archived.length > 0 && (
+          <>
+            <Pressable
+              onPress={() => setShowArchived((v) => !v)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: showArchived }}
+              accessibilityLabel={`Archived lists, ${archived.length}`}
+              style={({ hovered }) => [styles.nav, styles.archHead, hovered && { backgroundColor: c.line }]}>
+              <View style={styles.ico}>
+                <Ionicons name={showArchived ? 'chevron-down' : 'chevron-forward'} size={14} color={c.muted} />
+              </View>
+              <Text style={[styles.label, { color: c.muted, fontSize: 13 }]}>Archived</Text>
+              <Text style={[styles.count, { color: c.muted }]}>{archived.length}</Text>
+            </Pressable>
+            {showArchived &&
+              archived.map((l) => (
+                <View key={l.id} style={{ opacity: 0.7 }}>
+                  {nav(l.id, <ListIcon icon={l.icon} color={l.color} filled />, l.name, true)}
+                </View>
+              ))}
+          </>
+        )}
       </ScrollView>
       <View style={styles.foot}>
       <View style={styles.newList}>
@@ -212,4 +237,5 @@ const styles = StyleSheet.create({
   },
   plus: { borderRadius: 8, paddingHorizontal: 16, justifyContent: 'center' },
   settings: { marginTop: 8 },
+  archHead: { marginTop: 8 },
 });
