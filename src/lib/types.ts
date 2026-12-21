@@ -6,10 +6,13 @@ export type DateStr = string;
 /** `icon` is an Ionicons name from ICONS (shown instead of the colour dot). */
 export type List = { id: string; name: string; color: string; order: number; icon?: string;
   /** Hidden from the sidebar's main lists; its tasks stay out of the smart views. */
-  archived?: boolean };
+  archived?: boolean;
+  /** Short text shown under the list's name. */
+  description?: string;
+};
 
 /** users/{uid}/projects/{id}: groups one-off tasks across lists, with its own due date. */
-export type Project = { id: string; name: string; color: string; order: number; due?: DateStr; icon?: string };
+export type Project = { id: string; name: string; color: string; order: number; due?: DateStr; icon?: string; description?: string };
 
 export type Rule =
   | { type: 'daily' }

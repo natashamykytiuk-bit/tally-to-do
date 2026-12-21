@@ -21,12 +21,20 @@ export function ListSettings({
   const c = usePalette();
   const { updateList } = useData();
   const [name, setName] = useState(list?.name ?? '');
-  useEffect(() => setName(list?.name ?? ''), [list?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [description, setDescription] = useState(list?.description ?? '');
+  useEffect(() => {
+    setName(list?.name ?? '');
+    setDescription(list?.description ?? '');
+  }, [list?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const saveName = () => {
     const n = name.trim();
     if (list && n && n !== list.name) updateList(list.id, { name: n });
     else if (list) setName(list.name);
+  };
+  const saveDescription = () => {
+    const d = description.trim();
+    if (list && d !== (list.description ?? '')) updateList(list.id, { description: d || undefined });
   };
 
   return (
@@ -51,6 +59,18 @@ export function ListSettings({
                 onSubmitEditing={saveName}
                 style={[styles.input, { color: c.ink, borderColor: c.line, backgroundColor: c.bg }]}
               />
+              <Text style={[styles.label, { color: c.muted }]}>Description</Text>
+              <TextInput
+                value={description}
+                onChangeText={setDescription}
+                onBlur={saveDescription}
+                onSubmitEditing={saveDescription}
+                maxLength={150}
+                placeholder="Optional"
+                placeholderTextColor={c.muted}
+                accessibilityLabel="List description"
+                style={[styles.input, { color: c.ink, borderColor: c.line, backgroundColor: c.bg }]}
+              />
               <Text style={[styles.label, { color: c.muted }]}>Colour</Text>
               <ColorField value={list.color} onChange={(color) => updateList(list.id, { color })} />
               <Text style={[styles.label, { color: c.muted }]}>Icon</Text>
@@ -69,6 +89,7 @@ export function ListSettings({
                   accessibilityRole="button"
                   onPress={() => {
                     saveName();
+                    saveDescription();
                     onClose();
                   }}
                   style={[styles.btn, { backgroundColor: c.accent }]}>

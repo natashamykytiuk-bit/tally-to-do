@@ -277,7 +277,7 @@ function MainList({ view, onMenu, menuLabel, full, selId, onOpen, onEditList, on
           ? weekLabel(planWeekStart)
           : view === 'projects'
             ? 'Tasks from any list, grouped toward a goal'
-            : '';
+            : (list?.description ?? '');
 
   const rows = rowsFor(view, items, today, completions);
   // "Done for today" tasks sit in the Completed section until tomorrow.

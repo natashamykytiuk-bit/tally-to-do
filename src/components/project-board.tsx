@@ -197,6 +197,9 @@ function ProjectBox({
           </Text>
         </Pressable>
       </View>
+      {!!project.description && (
+        <Text style={{ color: c.muted }}>{project.description}</Text>
+      )}
       <View
         style={[styles.track, { backgroundColor: c.line }]}
         role="progressbar"

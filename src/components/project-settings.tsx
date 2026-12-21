@@ -14,9 +14,11 @@ export function ProjectSettings({ project, onClose }: { project: Project | null;
   const c = usePalette();
   const { updateProject, deleteProject } = useData();
   const [name, setName] = useState(project?.name ?? '');
+  const [description, setDescription] = useState(project?.description ?? '');
   const [confirm, setConfirm] = useState(false);
   useEffect(() => {
     setName(project?.name ?? '');
+    setDescription(project?.description ?? '');
     setConfirm(false);
   }, [project?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -24,6 +26,10 @@ export function ProjectSettings({ project, onClose }: { project: Project | null;
     const n = name.trim();
     if (project && n && n !== project.name) updateProject(project.id, { name: n });
     else if (project) setName(project.name);
+  };
+  const saveDescription = () => {
+    const d = description.trim();
+    if (project && d !== (project.description ?? '')) updateProject(project.id, { description: d || undefined });
   };
 
   return (
@@ -41,6 +47,18 @@ export function ProjectSettings({ project, onClose }: { project: Project | null;
                 onBlur={saveName}
                 onSubmitEditing={saveName}
                 accessibilityLabel="Project name"
+                style={[styles.input, { color: c.ink, borderColor: c.line, backgroundColor: c.bg }]}
+              />
+              <Text style={[styles.label, { color: c.muted }]}>Description</Text>
+              <TextInput
+                value={description}
+                onChangeText={setDescription}
+                onBlur={saveDescription}
+                onSubmitEditing={saveDescription}
+                maxLength={150}
+                placeholder="Optional"
+                placeholderTextColor={c.muted}
+                accessibilityLabel="Project description"
                 style={[styles.input, { color: c.ink, borderColor: c.line, backgroundColor: c.bg }]}
               />
               <Text style={[styles.label, { color: c.muted }]}>Due date</Text>
@@ -76,6 +94,7 @@ export function ProjectSettings({ project, onClose }: { project: Project | null;
                   accessibilityRole="button"
                   onPress={() => {
                     saveName();
+                    saveDescription();
                     onClose();
                   }}
                   style={[styles.btn, { backgroundColor: c.accent }]}>
